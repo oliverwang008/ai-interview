@@ -4,10 +4,10 @@ import React, { useState } from 'react';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { getFirestore, collection, addDoc } from 'firebase/firestore';
 import { getAuth } from 'firebase/auth';
-import { app } from '../firebase'; // Adjust path
-import { generateInterviewQuestions, generateSampleAnswers } from '../lib/openai'; // Adjust path
-import Loading from '@/components/Loading'; // Create this component
-import { useAuthState } from 'react-firebase-hooks/auth';
+import { app } from '@/firebase'; // Adjust path
+import { generateInterviewQuestions, generateSampleAnswers } from '@/lib/openai'; // Adjust path
+import Loading from '@/components/Loading';
+import { onAuthStateChanged, signOut, User } from 'firebase/auth';
 
 const storage = getStorage(app);
 const db = getFirestore(app);
@@ -23,7 +23,7 @@ const ResumeInterviewApp: React.FC = () => {
   const [file, setFile] = useState<File | null>(null);
   const [questions, setQuestions] = useState<QuestionAnswerPair[]>([]);
   const [loading, setLoading] = useState(false);
-  const [user] = useAuthState(auth);
+  const [user, setUser] = useState<User | null>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
