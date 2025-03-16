@@ -1,0 +1,71 @@
+import React from 'react';
+
+const TermsConditions = () => {
+  return (
+    <div className="space-y-4">
+      <div>
+        <p>
+          {`Welcome to AI Writing Duck ("we", "our", "us"). By accessing or using our website, subdomain, and services (collectively, the "Services"), you agree to comply with and be bound by these Terms and Conditions.`}
+        </p>
+      </div>
+      <div>
+        <p>
+          {`1. Acceptance of Terms: By registering for an account or using our Services, you confirm that you accept these Terms and Conditions and that you agree to comply with them. If you do not agree with these Terms, you must not use our Services.`}
+        </p>
+      </div>
+      <div>
+        <p>
+          {`2. Subscription Services: Our Services are available on a subscription basis. Subscription plans may offer various features, access levels, and content as detailed in the subscription description.`}
+        </p>
+        <p className="ml-4">
+          {`2.1 Subscription Validity: The topics and attempts granted through your subscription will remain valid until the expiry date of the subscription or until the subscription is renewed. Users are encouraged to utilize their granted topics and attempts prior to the expiration of the subscription to maximize the benefits of their purchase.`}
+        </p>
+      </div>
+      <div>
+        <p>
+          {`3. Payments: Subscription payments must be made in advance and may be processed through a third-party payment processor. You agree to pay all fees associated with your subscription promptly and understand that failure to do so may result in cancellation of your access to Services.`}
+        </p>
+      </div>
+      <div>
+        <p>4. AI Grading Functionality:</p>
+        <p className="ml-4">
+          {`4.1 AI Grading Limitation: The AI grading functionality provided within our Services is designed to assist users in improving their writing skills. However, it is important to understand that the feedback generated through this functionality does not always reflect how essays are graded in actual exams. The AI's grading criteria may differ significantly from those used in formal educational assessments.`}
+        </p>
+        <p className="ml-4">
+          {`4.2 Feedback Purpose: The grades and feedback provided by the AI grading system are intended solely for the purpose of enhancing your writing abilities. They should not be interpreted or relied upon as an accurate prediction of potential grades you may receive in real examinations.`}
+        </p>
+      </div>
+      <div>
+        <p>5. User Responsibilities:</p>
+        <p className="ml-4">
+          {`5.1 Compliance: You agree to use our Services in compliance with all applicable laws and regulations, as well as these Terms and Conditions.`}
+        </p>
+        <p className="ml-4">
+          {`5.2 Account Security: You are responsible for maintaining the confidentiality of your account information and for all activities that occur under your account.`}
+        </p>
+      </div>
+      <div>
+        <p>
+          {`6. Content Ownership and Intellectual Property: All content, features, and functionality on the Services, including but not limited to text, graphics, logos, and software, are the exclusive property of AI Writing Duck and are protected by intellectual property laws.`}
+        </p>
+      </div>
+      <div>
+        <p>
+          {`7. Limitation of Liability: To the maximum extent permitted by law, AI Writing Duck will not be liable for any indirect, incidental, special, consequential, or punitive damages arising from your use or inability to use our Services.`}
+        </p>
+      </div>
+      <div>
+        <p>
+          {`8. Changes to Terms: We may modify these Terms and Conditions from time to time. If we do, we will provide notice of such changes by posting the new Terms on this page. You should review these Terms periodically for any changes. Your continued use of the Services after changes are made constitutes your acceptance of the revised Terms.`}
+        </p>
+      </div>
+      <div>
+        <p>
+          {`9. Contact Information: If you have any questions about these Terms and Conditions, please contact us at: support@olitech.org`}
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default TermsConditions;

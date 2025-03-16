@@ -187,7 +187,7 @@ const LoginContent = () => {
                 className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded w-full mb-4"
                 >
                 <div className="flex justify-center">
-                {/*<img src="/google.png" alt="WritingDuck.ai Logo" className="h-6 w-6 mr-2" />*/}
+                <img src="/google.png" alt="WritingDuck.ai Logo" className="h-6 w-6 mr-2" />
                 Google Login
                 </div>
                 </button>

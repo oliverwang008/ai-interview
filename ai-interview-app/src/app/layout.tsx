@@ -60,7 +60,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               </div>
             </Link>
             <div className="hidden lg:flex space-x-8"> {/* Increased space here */}
-              <Link href="/about" className={pathname === "/about" ? "text-yellow-300" : ''}><b>About Us</b></Link>
+              <Link href="/mock-interview" className={pathname === "/mock-interview" ? "text-yellow-300" : ''}><b>Mock Interview</b></Link>
               <Link href="/pricing" className={pathname === "/pricing" ? "text-yellow-300" : ''}><b>Pricing</b></Link>
               {user && <Link href="/profile" className={pathname === "/profile" ? "text-yellow-300" : ''}><b>Profile</b></Link>}
             </div>
@@ -108,7 +108,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                   </button>
                 </div>
                 <div className="flex flex-col mt-4 space-y-4">
-                  <Link href="/about" className={pathname === "/about" ? "text-yellow-300" : ''}><b>About Us</b></Link>
+                  <Link href="/mock-interview" className={pathname === "/mock-interview" ? "text-yellow-300" : ''}><b>Mock Interview</b></Link>
                   <Link href="/pricing" className={pathname === "/pricing" ? "text-yellow-300" : ''}><b>Pricing</b></Link>
                   {user && <Link href="/profile" onClick={toggleDrawer} className={pathname === "/profile" ? "text-yellow-300" : 'text-white'}><b>Profile</b></Link>}
                   <div>
