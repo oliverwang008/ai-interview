@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect, Suspense } from 'react';
 import { getAuth, signInWithPopup, GoogleAuthProvider, sendSignInLinkToEmail, signInWithEmailLink, isSignInWithEmailLink, onAuthStateChanged } from 'firebase/auth';
-import { app } from '../../firebase'; // Import your Firebase app initialization
+//import { app } from '@/firebase'; // Import your Firebase app initialization
 import { getUserByEmail, createUser } from '@/lib/userData';
 import { useRouter } from 'next/navigation'; // Import useRouter
 import { useSearchParams } from 'next/navigation';
@@ -13,7 +13,7 @@ const LoginContent = () => {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [promptShown, setPromptShown] = useState(false);
-  const auth = getAuth(app); //initialize auth object
+  const auth = getAuth(); //initialize auth object
   const router = useRouter(); // Initialize router
   const apiKey = useSearchParams().get('apiKey');
 
@@ -46,7 +46,7 @@ const LoginContent = () => {
                             }
                         });
                     unsubscribe();
-                    router.push('/ai-ielts-writing-task-2'); // Redirect to ielts task 1 after successful login
+                    router.push('/'); // Redirect to ielts task 1 after successful login
                     }
                 });
                 })
@@ -76,7 +76,7 @@ const LoginContent = () => {
             });
         }
         setIsGoogleLoading(false);
-        router.push('/ai-ielts-writing-task-2');// Redirect after successful google login
+        router.push('/');// Redirect after successful google login
       } catch (error) {
         console.error('Email link sign-in error:', error);
       }
@@ -92,11 +92,10 @@ const LoginContent = () => {
       return;
     }
 
-
     const actionCodeSettings = {
       url: typeof window !== 'undefined' ? window.location.href : '',
       handleCodeInApp: true,
-      linkDomain: 'writingduck-nextjs.web.app' //'localhost:3000', // or your domain
+      //linkDomain: 'test'
     };
 
     sendSignInLinkToEmail(auth, email, actionCodeSettings)
@@ -139,7 +138,7 @@ const LoginContent = () => {
             </div>
         <div className="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
             <div className="flex justify-center mb-4">
-            <img src="/duck-icon.png" alt="WritingDuck.ai Logo" className="h-6 w-7 mr-2" />
+            {/*<img src="/duck-icon.png" alt="WritingDuck.ai Logo" className="h-6 w-7 mr-2" />*/}
             <span className="text-lg font-medium leading-6 text-gray-600"><b>Login</b></span>
             </div>
 
@@ -188,7 +187,7 @@ const LoginContent = () => {
                 className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded w-full mb-4"
                 >
                 <div className="flex justify-center">
-                <img src="/google.png" alt="WritingDuck.ai Logo" className="h-6 w-6 mr-2" />
+                {/*<img src="/google.png" alt="WritingDuck.ai Logo" className="h-6 w-6 mr-2" />*/}
                 Google Login
                 </div>
                 </button>
