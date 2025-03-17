@@ -2,14 +2,6 @@ import { getDocument, GlobalWorkerOptions } from "pdfjs-dist";
 
 GlobalWorkerOptions.workerSrc = "/pdf.worker.mjs";
 
-function formatResponse(responseText) {
-  const paragraphs = responseText.split('\n\n');
-  const formattedText = paragraphs
-    .map((paragraph) => `<p>${paragraph.replace(/\n/g, '<br>')}</p></br>`)
-    .join('');
-  return formattedText.slice(0, formattedText.length - 5);
-}
-
 /**
  * Fetches and extracts text from a given PDF URL.
  * @param {string} pdfUrl - The URL of the PDF file.
@@ -65,7 +57,13 @@ export async function generateInterviewQuestions(resumeUrl) {
         model: "gpt-4-turbo",
         messages: [
           {role: `system`, content: `You are a helpful assistant.`},
-          {role: `user`, content: `Generate 5 interview questions based on the following resume content:\n\n${pdfText}`},
+          {role: `user`, content: `Generate 10 interview questions and corresponding sample answers based on the industry (if not NA), company (if not NA), job description (if not NA) and the resume provided below:\n\n
+                                  - put the questions in a json list in the format of [{"question": <question content>, "answer": <answer content>}], return a string and do not put "json" at start\n\n
+                                  - make sure that the sample answers feel like from a human instead of AI\n\n
+                                  - industry: NA\n\n
+                                  - company: NA\n\n
+                                  - job description: NA\n\n
+                                  - resume content: \n\n${pdfText}`},
         ],
         temperature: 0.5,
         //max_tokens: 150,
@@ -77,7 +75,7 @@ export async function generateInterviewQuestions(resumeUrl) {
     }
 
     const data = await response.json();
-    return formatResponse(data['choices'][0]['message']['content']);
+    return data['choices'][0]['message']['content'];
   } catch (error) {
     console.error('Error calling OpenAI API:', error);
     throw error;

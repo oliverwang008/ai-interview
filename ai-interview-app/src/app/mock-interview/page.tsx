@@ -6,13 +6,14 @@ import { getAuth } from 'firebase/auth';
 //import { app } from '@/firebase';
 import { generateInterviewQuestions } from '@/lib/openai'; // Adjust path
 import { onAuthStateChanged, User } from 'firebase/auth';
+import { saveQuestionsToFirestore } from '@/lib/questionData';
 import Loading from '@/components/Loading'; // Create this component
 
 const auth = getAuth();
 const db = getFirestore();
 
 const ResumeQuestions: React.FC = () => {
-  const [questions, setQuestions] = useState<string>('');
+  const [questionStatus, setQuestionStatus] = useState<string>('');
   const [loading, setLoading] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [resumeUrl, setResumeUrl] = useState<string | null>(null);
@@ -52,12 +53,16 @@ const ResumeQuestions: React.FC = () => {
   const handleGenerateQuestions = async () => {
     if (!resumeUrl) return;
     setLoading(true);
-    setQuestions('');
+    setQuestionStatus('');
 
     try {
       console.log(resumeUrl);
       const generatedQuestions = await generateInterviewQuestions(resumeUrl);
-      setQuestions(generatedQuestions);
+      setQuestionStatus(generatedQuestions)//'Questions are ready');
+      if (user) {
+        saveQuestionsToFirestore(user.uid, generatedQuestions);
+      }
+      
     } catch (error) {
       console.error('Error generating questions:', error);
     } finally {
@@ -72,7 +77,7 @@ const ResumeQuestions: React.FC = () => {
   return (
     <div className="p-4">
       {user ? (
-        <>
+        <div>
           <button
             onClick={handleGenerateQuestions}
             disabled={!resumeUrl}
@@ -81,15 +86,15 @@ const ResumeQuestions: React.FC = () => {
             Generate Interview Questions
           </button>
 
-          {questions.length > 0 && (
+          {questionStatus.length > 0 && (
             <div className="mt-4">
               <h2 className="text-lg font-semibold mb-2">Interview Questions:</h2>
               <ol className="list-decimal list-inside">
-                  {<div dangerouslySetInnerHTML={{ __html: questions }} />}
+                  {questionStatus}
               </ol>
             </div>
           )}
-        </>
+        </div>
       ) : (
         <p>Please log in to generate questions.</p>
       )}
