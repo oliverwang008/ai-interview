@@ -44,7 +44,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>
-        <title>AI Powered Interview App</title>
+        <title>AI OFFER ME</title>
         {/* <link rel="icon" href="/duck-icon.ico" /> */}
         <meta name="description" content="Your Personalized AI-Powered Interview Preparation Tool" />
         <meta name="keywords" content="AI Interview, AI Mock Interview, Mock Interview, Interview Preparation, AI Interview Questions" />
@@ -56,7 +56,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Link href="/">
               <div className="flex items-center">
                 {/* <img src="/duck-icon.png" alt="WritingDuck.ai Logo" className="h-6 w-7 mr-2" /> */}
-                <span className="font-bold text-xl">AI Interview App</span>
+                <span className="font-bold text-xl">aiOfferme</span>
               </div>
             </Link>
             <div className="hidden lg:flex space-x-8"> {/* Increased space here */}

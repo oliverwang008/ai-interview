@@ -7,16 +7,19 @@ import { getAuth } from 'firebase/auth';
 import { generateInterviewQuestions } from '@/lib/openai'; // Adjust path
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { saveQuestionsToFirestore } from '@/lib/questionData';
+import { useRouter } from 'next/navigation';
 import Loading from '@/components/Loading'; // Create this component
 
 const auth = getAuth();
 const db = getFirestore();
+
 
 const ResumeQuestions: React.FC = () => {
   const [questionStatus, setQuestionStatus] = useState<string>('');
   const [loading, setLoading] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [resumeUrl, setResumeUrl] = useState<string | null>(null);
+  const router = useRouter();
 
     useEffect(() => {
         
@@ -58,7 +61,7 @@ const ResumeQuestions: React.FC = () => {
     try {
       console.log(resumeUrl);
       const generatedQuestions = await generateInterviewQuestions(resumeUrl);
-      setQuestionStatus(generatedQuestions)//'Questions are ready');
+      setQuestionStatus("questions are ready")//'Questions are ready');
       if (user) {
         saveQuestionsToFirestore(user.uid, generatedQuestions);
       }
@@ -71,13 +74,14 @@ const ResumeQuestions: React.FC = () => {
   };
 
   if (loading) {
-    return <Loading message="Generating Questions..." />;
+    return <Loading message="Generating Questions... this might take a minute or two" />;
   }
 
   return (
     <div className="p-4">
       {user ? (
         <div>
+          {questionStatus == "" ? (
           <button
             onClick={handleGenerateQuestions}
             disabled={!resumeUrl}
@@ -85,13 +89,16 @@ const ResumeQuestions: React.FC = () => {
           >
             Generate Interview Questions
           </button>
-
-          {questionStatus.length > 0 && (
-            <div className="mt-4">
-              <h2 className="text-lg font-semibold mb-2">Interview Questions:</h2>
-              <ol className="list-decimal list-inside">
-                  {questionStatus}
-              </ol>
+          ) : (
+            <div>
+              <p>{questionStatus}</p>
+              <button
+                onClick={() => router.push('/interview-questions')}
+                disabled={!resumeUrl}
+                className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded mt-2"
+              >
+                Start Interview
+              </button>
             </div>
           )}
         </div>

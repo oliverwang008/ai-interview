@@ -1,4 +1,4 @@
-import { doc, setDoc } from "firebase/firestore";
+import { doc, getDoc, setDoc } from "firebase/firestore";
 import { db } from '@/firebase'; // Your Firebase initialization
 
 /**
@@ -16,26 +16,24 @@ export const saveQuestionsToFirestore = async (
     }
     
     try {
-        // Parse the JSON string into an array of objects
-        const jsonData: { question: string; answer: string }[] = JSON.parse(JSON.parse(jsonString));
-    
-        if (!Array.isArray(jsonData) || jsonData.length === 0) {
-          console.error("❌ Parsed JSON is not a valid array.");
-          return;
-        }
-    
-        // Convert JSON into Firestore key-value format
-        const formattedData: Record<string, string> = {};
-        jsonData.forEach((item, index) => {
-          formattedData[`question${index + 1}`] = item.question;
-          formattedData[`answer${index + 1}`] = item.answer;
-        });
     
         // Save data to Firestore under collection "questions"
-        await setDoc(doc(db, "questions", userId), formattedData);
+        await setDoc(doc(db, "questions", userId), {"QA": jsonString});
     
         console.log(`✅ Questions successfully saved for user: ${userId}`);
     } catch (error) {
         console.error("❌ Error processing or saving questions:", error);
     }
 };
+
+export async function getQA(uid: string) {
+  const questionDocRef = doc(db, 'questions', uid);
+  const questionDocSnap = await getDoc(questionDocRef);
+  if (questionDocSnap.exists()) {
+    
+    return questionDocSnap.data().QA;
+  } else {
+    console.log('Question document not found.');
+    return null;
+  }
+}

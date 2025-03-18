@@ -58,7 +58,7 @@ export async function generateInterviewQuestions(resumeUrl) {
         messages: [
           {role: `system`, content: `You are a helpful assistant.`},
           {role: `user`, content: `Generate 10 interview questions and corresponding sample answers based on the industry (if not NA), company (if not NA), job description (if not NA) and the resume provided below:\n\n
-                                  - put the questions in a json list in the format of [{"question": <question content>, "answer": <answer content>}], return a string and do not put "json" at start\n\n
+                                  - put the questions in a json list in the format of [{"question": <question content>, "answer": <answer content>}], return a string and do not put "json" at start and do not include backslash \n\n
                                   - make sure that the sample answers feel like from a human instead of AI\n\n
                                   - industry: NA\n\n
                                   - company: NA\n\n
