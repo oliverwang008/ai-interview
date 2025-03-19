@@ -69,7 +69,6 @@ export default function QuestionsPage() {
     fetchQA();
   }, [user]);
 
-
   // Typing animation effect
   useEffect(() => {
     console.log(index);
