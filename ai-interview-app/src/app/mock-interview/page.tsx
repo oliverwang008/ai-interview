@@ -2,10 +2,9 @@
 
 import React, { useState, useEffect } from 'react';
 import { getFirestore, collection, getDocs } from 'firebase/firestore';
-import { getAuth } from 'firebase/auth';
+import { getAuth, onAuthStateChanged, User } from 'firebase/auth';
 //import { app } from '@/firebase';
 import { generateInterviewQuestions } from '@/lib/openai'; // Adjust path
-import { onAuthStateChanged, User } from 'firebase/auth';
 import { saveQuestionsToFirestore } from '@/lib/questionData';
 import { useRouter } from 'next/navigation';
 import Loading from '@/components/Loading'; // Create this component

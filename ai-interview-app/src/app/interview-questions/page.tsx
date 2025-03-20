@@ -5,6 +5,7 @@ import { getAuth } from 'firebase/auth';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { getQA } from "@/lib/questionData";
 import { motion } from "framer-motion";
+import { synthesizeSpeech } from '@/lib/textToSpeech';
 import Loading from "@/components/Loading";
 
 interface QA {
@@ -17,12 +18,14 @@ const auth = getAuth();
 
 export default function QuestionsPage() {
   const [index, setIndex] = useState(0);
+  const [showQuestion, setShowQuestion] = useState(false);
   const [showAnswer, setShowAnswer] = useState(false);
   const [typedQuestion, setTypedQuestion] = useState("");
   const [typedAnswer, setTypedAnswer] = useState("");
   const [user, setUser] = useState<User | null>(null);
-  const [questions, setQuestions] = useState<QA[]>([{question:"", answer: ""}]);
+  const [questions, setQuestions] = useState<QA[]>([{question:"this is a test question, please press next to continue", answer: ""}]);
   const [currentQA, setCurrentQA] = useState<QA>({question:"", answer: ""});
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
 
@@ -69,33 +72,53 @@ export default function QuestionsPage() {
     fetchQA();
   }, [user]);
 
-  // Typing animation effect
+
   useEffect(() => {
-    console.log(index);
-    setTypedQuestion("");
-    setTypedAnswer("");
-    setShowAnswer(false);
-
-    const questionInterval = setInterval(() => {
-    setTypedQuestion((prev) => {
-        if (prev.length < currentQA.question.length) {
-        return currentQA.question.slice(0, prev.length + 1);
-        } else {
-        clearInterval(questionInterval);
-        return prev;
-        }
-    });
-    }, 30);
-
-    return () => clearInterval(questionInterval);
+    console.log("Index updated:", index);
+    let realIndex = () => {
+      if (index == 0) {
+        return 0;
+      } else {
+        return index - 1;
+      }
+    }
+    setCurrentQA(questions[realIndex()]);
   }, [index]);
 
-  const showNextQuestion = () => {
-    setIndex((prev) => (prev + 1) % questions.length);
-    setCurrentQA(questions[index]);
-    console.log(index);
-     // Loop through questions
+  useEffect(() => {
+    const fetchUrl = async () => {
+      setLoading(true);
+      const url = await synthesizeSpeech(currentQA.question);
+      setAudioUrl(url);
+      
+    }
+    fetchUrl();
+    setLoading(false);
+  }, [currentQA]);
+
+  const showNextQuestion = async () => {
+    setLoading(true);
+    setTypedQuestion("");
+    setTypedAnswer("");
+    setShowQuestion(false);
+    setShowAnswer(false);
+    setIndex((index + 1) % (questions.length + 1));
+    setLoading(false);
   };
+
+  const revealQuestion = () => {
+    setShowQuestion(true);
+    const questionInterval = setInterval(() => {
+      setTypedQuestion((prev) => {
+        if (prev.length < currentQA.question.length) {
+          return currentQA.question.slice(0, prev.length + 1);
+        } else {
+          clearInterval(questionInterval);
+          return prev;
+        }
+      });
+    }, 30);
+  }
 
   const revealAnswer = () => {
     setShowAnswer(true);
@@ -118,6 +141,14 @@ export default function QuestionsPage() {
 
   return (
     <div className="flex flex-col items-left justify-top min-h-screen bg-gray-900 text-white p-6">
+      {currentQA.answer === "" ? (
+        <div className="mt-6 flex gap-4">
+          <p>Question will be displayed below</p>
+        </div>
+      ):(<div className="mt-6 flex gap-4">
+          <p>Question {index}</p>
+        </div>
+      )}
       <div className="max-w-2xl bg-gray-800 p-6 rounded-lg shadow-lg text-left">
         {/* Animated Question */}
         <motion.h2
@@ -141,20 +172,27 @@ export default function QuestionsPage() {
             {typedAnswer}
           </motion.p>
         )}
-
         
       </div>
-      {currentQA.question === "" ? (
+      {currentQA.answer === "" ? (
         <div className="mt-6 flex gap-4">
             <button
             onClick={showNextQuestion}
             className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition"
             >
-            Show Question
+            Get Question
             </button>
         </div>
       ):(
         <div className="mt-6 flex gap-4">
+          {!showQuestion && (
+            <button
+              onClick={revealQuestion}
+              className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition"
+            >
+              Show Question
+            </button>
+          )}
           {!showAnswer && (
             <button
               onClick={revealAnswer}
@@ -167,8 +205,13 @@ export default function QuestionsPage() {
             onClick={showNextQuestion}
             className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition"
           >
-            Show Next Question
+            Next Question
           </button>
+          {audioUrl && (
+            <div className="mt-4">
+              <audio controls src={audioUrl} />
+            </div>
+          )}
         </div>
       )}
       
