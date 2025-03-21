@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { getAuth } from 'firebase/auth';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { getQA } from "@/lib/questionData";
 import { motion } from "framer-motion";
 import { synthesizeSpeech } from '@/lib/textToSpeech';
+import { ArrowLeftIcon, ArrowRightIcon } from '@heroicons/react/20/solid';
 import Loading from "@/components/Loading";
 
 interface QA {
@@ -17,7 +18,7 @@ const auth = getAuth();
 
 
 export default function QuestionsPage() {
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState<number| null>(null);
   const [showQuestion, setShowQuestion] = useState(false);
   const [showAnswer, setShowAnswer] = useState(false);
   const [typedQuestion, setTypedQuestion] = useState("");
@@ -27,17 +28,15 @@ export default function QuestionsPage() {
   const [currentQA, setCurrentQA] = useState<QA>({question:"", answer: ""});
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const intervalRefQuestion = useRef<NodeJS.Timeout | null>(null);
+  const intervalRefAnswer = useRef<NodeJS.Timeout | null>(null);
 
 
     useEffect(() => {
-        
         if (auth) {
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             setUser(currentUser);
         });
-        if(user){
-            
-        }
         
         return () => unsubscribe();
         }
@@ -74,64 +73,113 @@ export default function QuestionsPage() {
 
 
   useEffect(() => {
-    console.log("Index updated:", index);
-    let realIndex = () => {
-      if (index == 0) {
-        return 0;
-      } else {
-        return index - 1;
-      }
+    if (index !== null) {
+      setCurrentQA(questions[index]);
     }
-    setCurrentQA(questions[realIndex()]);
   }, [index]);
 
   useEffect(() => {
     const fetchUrl = async () => {
-      setLoading(true);
       const url = await synthesizeSpeech(currentQA.question);
       setAudioUrl(url);
-      
+      await revealQuestion();
     }
-    fetchUrl();
-    setLoading(false);
+    if (currentQA.answer !== "") {
+      fetchUrl();
+    }
   }, [currentQA]);
 
-  const showNextQuestion = async () => {
+  const startInterview = async () => {
     setLoading(true);
     setTypedQuestion("");
     setTypedAnswer("");
     setShowQuestion(false);
     setShowAnswer(false);
-    setIndex((index + 1) % (questions.length + 1));
+    setIndex(0);
+    setLoading(false);
+  };
+
+  const showNextQuestion = () => {
+    if (intervalRefQuestion.current) {
+      clearInterval(intervalRefQuestion.current);
+      intervalRefQuestion.current = null;
+    }
+    if (intervalRefAnswer.current) {
+      clearInterval(intervalRefAnswer.current);
+      intervalRefAnswer.current = null;
+    }
+    setLoading(true);
+    setTypedQuestion("");
+    setTypedAnswer("");
+    setShowQuestion(false);
+    setShowAnswer(false);
+    if (index !== null) {
+      setIndex(index + 1);
+    }
+    setLoading(false);
+  };
+
+  const showPreviousQuestion = () => {
+    if (intervalRefQuestion.current) {
+      clearInterval(intervalRefQuestion.current);
+      intervalRefQuestion.current = null;
+    }
+    if (intervalRefAnswer.current) {
+      clearInterval(intervalRefAnswer.current);
+      intervalRefAnswer.current = null;
+    }
+    setLoading(true);
+    setTypedQuestion("");
+    setTypedAnswer("");
+    setShowQuestion(false);
+    setShowAnswer(false);
+    if (index !== null) {
+      setIndex(index - 1);
+    }
     setLoading(false);
   };
 
   const revealQuestion = () => {
+    if (intervalRefQuestion.current) {
+      clearInterval(intervalRefQuestion.current as NodeJS.Timeout); // Type assertion
+    }
+
     setShowQuestion(true);
-    const questionInterval = setInterval(() => {
-      setTypedQuestion((prev) => {
-        if (prev.length < currentQA.question.length) {
-          return currentQA.question.slice(0, prev.length + 1);
-        } else {
-          clearInterval(questionInterval);
-          return prev;
-        }
-      });
+    setTypedQuestion('');
+
+    if (!currentQA?.question) return;
+
+    let currentIndex = 0;
+    intervalRefQuestion.current = setInterval(() => {
+      if (currentIndex < currentQA.question.length) {
+        setTypedQuestion(currentQA.question.slice(0, currentIndex + 1));
+        currentIndex++;
+      } else {
+        clearInterval(intervalRefQuestion.current as NodeJS.Timeout); // Type assertion
+        intervalRefQuestion.current = null;
+      }
     }, 30);
-  }
+  };
 
   const revealAnswer = () => {
-    setShowAnswer(true);
+    if (intervalRefAnswer.current) {
+      clearInterval(intervalRefAnswer.current as NodeJS.Timeout); // Type assertion
+    }
 
-    const answerInterval = setInterval(() => {
-      setTypedAnswer((prev) => {
-        if (prev.length < currentQA.answer.length) {
-          return currentQA.answer.slice(0, prev.length + 1);
-        } else {
-          clearInterval(answerInterval);
-          return prev;
-        }
-      });
+    setShowAnswer(true);
+    setTypedAnswer('');
+
+    if (!currentQA?.answer) return;
+
+    let currentIndex = 0;
+    intervalRefAnswer.current = setInterval(() => {
+      if (currentIndex < currentQA.answer.length) {
+        setTypedAnswer(currentQA.answer.slice(0, currentIndex + 1));
+        currentIndex++;
+      } else {
+        clearInterval(intervalRefAnswer.current as NodeJS.Timeout); // Type assertion
+        intervalRefAnswer.current = null;
+      }
     }, 30);
   };
 
@@ -141,12 +189,12 @@ export default function QuestionsPage() {
 
   return (
     <div className="flex flex-col items-left justify-top min-h-screen bg-gray-900 text-white p-6">
-      {currentQA.answer === "" ? (
+      {index == null ? (
         <div className="mt-6 flex gap-4">
           <p>Question will be displayed below</p>
         </div>
       ):(<div className="mt-6 flex gap-4">
-          <p>Question {index}</p>
+          <p>Question {index + 1}</p>
         </div>
       )}
       <div className="max-w-2xl bg-gray-800 p-6 rounded-lg shadow-lg text-left">
@@ -160,8 +208,11 @@ export default function QuestionsPage() {
         >
           {typedQuestion}
         </motion.h2>
-
-        {/* Animated Answer */}
+        {audioUrl && (
+            <div className="mt-4">
+              <audio controls autoPlay src={audioUrl} />
+            </div>
+        )}
         {showAnswer && (
           <motion.p
             className="text-lg text-gray-300 mt-4"
@@ -174,10 +225,10 @@ export default function QuestionsPage() {
         )}
         
       </div>
-      {currentQA.answer === "" ? (
+      {index == null ? (
         <div className="mt-6 flex gap-4">
             <button
-            onClick={showNextQuestion}
+            onClick={startInterview}
             className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition"
             >
             Get Question
@@ -185,33 +236,32 @@ export default function QuestionsPage() {
         </div>
       ):(
         <div className="mt-6 flex gap-4">
-          {!showQuestion && (
-            <button
-              onClick={revealQuestion}
-              className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition"
-            >
-              Show Question
-            </button>
-          )}
+          <button
+            onClick={showPreviousQuestion}
+            disabled={index < 1}
+              className={`px-4 py-2 rounded-full transition ${
+                index < 1 ? 'bg-gray-300 cursor-not-allowed' : 'bg-red-500 hover:bg-red-600 text-white'
+              }`}
+          >
+            <ArrowLeftIcon className="h-6 w-6" />
+          </button>
           {!showAnswer && (
             <button
               onClick={revealAnswer}
-              className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition"
+              className={"px-4 py-2 rounded-full bg-blue-500 hover:bg-blue-600 text-white"}
             >
               Show Sample Answer
             </button>
           )}
           <button
             onClick={showNextQuestion}
-            className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition"
+            disabled={index > 8}
+            className={`px-4 py-2 rounded-full transition ${
+              index > 8 ? 'bg-gray-300 cursor-not-allowed' : 'bg-red-500 hover:bg-red-600 text-white'
+            }`}
           >
-            Next Question
+            <ArrowRightIcon className="h-6 w-6" />
           </button>
-          {audioUrl && (
-            <div className="mt-4">
-              <audio controls src={audioUrl} />
-            </div>
-          )}
         </div>
       )}
       
