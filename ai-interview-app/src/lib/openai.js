@@ -32,9 +32,12 @@ export async function extractTextFromPDF(pdfUrl) {
 /**
  * Generates interview questions based on a given resume (PDF URL).
  * @param {string} resumeUrl - The URL of the resume PDF.
+ * @param {string} companyName
+ * @param {string | null} industry
+ * @param {string} jobDescription
  * @returns {Promise<string>} - A list of generated interview questions.
  */
-export async function generateInterviewQuestions(resumeUrl) {
+export async function generateInterviewQuestions(resumeUrl, companyName, industry, jobDescription) {
   const apiKey = process.env.NEXT_PUBLIC_OPENAI_API_KEY; // Securely store your API key
   const apiUrl = 'https://api.openai.com/v1/chat/completions'; // Or other endpoint
 
@@ -59,10 +62,11 @@ export async function generateInterviewQuestions(resumeUrl) {
           {role: `system`, content: `You are a helpful assistant.`},
           {role: `user`, content: `Generate 10 interview questions and corresponding sample answers based on the industry (if not NA), company (if not NA), job description (if not NA) and the resume provided below:\n\n
                                   - put the questions in a json list in the format of [{"question": <question content>, "answer": <answer content>}], return a string and do not put "json" at start and do not include backslash \n\n
-                                  - make sure that the sample answers feel like from a human instead of AI\n\n
-                                  - industry: NA\n\n
-                                  - company: NA\n\n
-                                  - job description: NA\n\n
+                                  - make sure that the questions and sample answers feel like being said by a human instead of AI\n\n
+                                  - make sure that some questions are about the requirements in job description and some other questions are about the past expriences mentioned in the resume\n\n
+                                  - industry: ${industry ? industry : 'NA'}\n\n
+                                  - company: ${companyName !== '' ? companyName : 'NA'}\n\n
+                                  - job description: ${jobDescription !== '' ? jobDescription : 'NA'}\n\n
                                   - resume content: \n\n${pdfText}`},
         ],
         temperature: 0.5,

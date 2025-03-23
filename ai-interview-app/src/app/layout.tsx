@@ -51,18 +51,18 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <meta name="app-version" content="0.0.0" />
       </head>
       <body className="bg-gray-100">
-        <nav className="bg-blue-800 p-4 text-white">
+        <nav className="bg-black p-4 text-white">
           <div className="container mx-auto flex justify-between items-center">
             <Link href="/">
               <div className="flex items-center">
                 {/* <img src="/duck-icon.png" alt="WritingDuck.ai Logo" className="h-6 w-7 mr-2" /> */}
-                <span className="font-bold text-xl">aiOfferme</span>
+                <span className="font-bold text-xl">aioffer.me</span>
               </div>
             </Link>
             <div className="hidden lg:flex space-x-8"> {/* Increased space here */}
-              <Link href="/mock-interview" className={pathname === "/mock-interview" ? "text-yellow-300" : ''}><b>Mock Interview</b></Link>
-              <Link href="/pricing" className={pathname === "/pricing" ? "text-yellow-300" : ''}><b>Pricing</b></Link>
-              {user && <Link href="/profile" className={pathname === "/profile" ? "text-yellow-300" : ''}><b>Profile</b></Link>}
+              <Link href="/interview-information" className={pathname === "/interview-information" ? "text-yellow-300" : "text-white"}><b>Mock Interview</b></Link>
+              <Link href="/pricing" className={pathname === "/pricing" ? "text-yellow-300" : "text-white"}><b>Pricing</b></Link>
+              {user && <Link href="/profile" className={pathname === "/profile" ? "text-yellow-300" : "text-white"}><b>Profile</b></Link>}
             </div>
 
             <div className="hidden lg:flex">
@@ -99,7 +99,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               leaveFrom="translate-x-0"
               leaveTo="translate-x-full"
             >
-              <Dialog.Panel className="fixed inset-y-0 right-0 w-64 bg-blue-500 p-6">
+              <Dialog.Panel className="fixed inset-y-0 right-0 w-64 bg-gray-900 p-6">
                 <div className="flex justify-end">
                   <button onClick={toggleDrawer} className="text-white">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -108,8 +108,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                   </button>
                 </div>
                 <div className="flex flex-col mt-4 space-y-4">
-                  <Link href="/mock-interview" className={pathname === "/mock-interview" ? "text-yellow-300" : ''}><b>Mock Interview</b></Link>
-                  <Link href="/pricing" className={pathname === "/pricing" ? "text-yellow-300" : ''}><b>Pricing</b></Link>
+                  <Link href="/interview-information" onClick={toggleDrawer} className={pathname === "/interview-information" ? "text-yellow-300" : "text-white"}><b>Mock Interview</b></Link>
+                  <Link href="/pricing" onClick={toggleDrawer} className={pathname === "/pricing" ? "text-yellow-300" : "text-white"}><b>Pricing</b></Link>
                   {user && <Link href="/profile" onClick={toggleDrawer} className={pathname === "/profile" ? "text-yellow-300" : 'text-white'}><b>Profile</b></Link>}
                   <div>
                     {user ? (

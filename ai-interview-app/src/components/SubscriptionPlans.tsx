@@ -109,7 +109,7 @@ const SubscriptionPlans = ({ onProcessStart, onProcessEnd }: SubscriptionPlansPr
   };
 
   return (
-    <div className="bg-gray-100 p-4 text-gray-600">
+    <div className="p-4 text-gray-600">
       <div className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="lg:text-left mb-8"> {/* Added mb-8 for spacing */}
           <p className="mt-2 text-3xl leading-8 font-extrabold tracking-tight sm:text-3xl">

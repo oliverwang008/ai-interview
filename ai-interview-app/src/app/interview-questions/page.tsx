@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { getAuth } from 'firebase/auth';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { getQA } from "@/lib/questionData";
+import { getQA, getCompanyName } from "@/lib/questionData";
 import { motion } from "framer-motion";
 import { synthesizeSpeech } from '@/lib/textToSpeech';
 import { ArrowLeftIcon, ArrowRightIcon } from '@heroicons/react/20/solid';
@@ -19,14 +19,14 @@ const auth = getAuth();
 
 export default function QuestionsPage() {
   const [index, setIndex] = useState<number| null>(null);
-  const [showQuestion, setShowQuestion] = useState(false);
   const [showAnswer, setShowAnswer] = useState(false);
-  const [typedQuestion, setTypedQuestion] = useState("");
+  const [typedQuestion, setTypedQuestion] = useState("Welcome! We're excited to have you here today. Are you ready to answer some questions?");
   const [typedAnswer, setTypedAnswer] = useState("");
   const [user, setUser] = useState<User | null>(null);
   const [questions, setQuestions] = useState<QA[]>([{question:"this is a test question, please press next to continue", answer: ""}]);
   const [currentQA, setCurrentQA] = useState<QA>({question:"", answer: ""});
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [companyName, setCompanyName] = useState("");
   const [loading, setLoading] = useState(false);
   const intervalRefQuestion = useRef<NodeJS.Timeout | null>(null);
   const intervalRefAnswer = useRef<NodeJS.Timeout | null>(null);
@@ -47,6 +47,10 @@ export default function QuestionsPage() {
         const fetchQA = async () => {
         try {
             setLoading(true);
+            setAudioUrl(await synthesizeSpeech(typedQuestion));
+
+            setCompanyName(await getCompanyName(user.uid));
+
             const QAString = await getQA(user.uid);
             const jsonData: { question: string; answer: string }[] = JSON.parse(QAString);
     
@@ -93,7 +97,6 @@ export default function QuestionsPage() {
     setLoading(true);
     setTypedQuestion("");
     setTypedAnswer("");
-    setShowQuestion(false);
     setShowAnswer(false);
     setIndex(0);
     setLoading(false);
@@ -111,7 +114,6 @@ export default function QuestionsPage() {
     setLoading(true);
     setTypedQuestion("");
     setTypedAnswer("");
-    setShowQuestion(false);
     setShowAnswer(false);
     if (index !== null) {
       setIndex(index + 1);
@@ -131,7 +133,6 @@ export default function QuestionsPage() {
     setLoading(true);
     setTypedQuestion("");
     setTypedAnswer("");
-    setShowQuestion(false);
     setShowAnswer(false);
     if (index !== null) {
       setIndex(index - 1);
@@ -143,8 +144,6 @@ export default function QuestionsPage() {
     if (intervalRefQuestion.current) {
       clearInterval(intervalRefQuestion.current as NodeJS.Timeout); // Type assertion
     }
-
-    setShowQuestion(true);
     setTypedQuestion('');
 
     if (!currentQA?.question) return;
@@ -184,24 +183,24 @@ export default function QuestionsPage() {
   };
 
   if (loading || questions.length < 2) {
-    return <Loading message="Preparing your interview" />;
+    return <Loading message="Loading Questions..." />;
   }
 
   return (
-    <div className="flex flex-col items-left justify-top min-h-screen bg-gray-900 text-white p-6">
+    <div className="flex flex-col items-center justify-start min-h-screen text-gray-800 p-6">
       {index == null ? (
-        <div className="mt-6 flex gap-4">
-          <p>Question will be displayed below</p>
+        <div className="mt-6 mb-8 flex flex-col gap-4">
+          <p className="font-bold text-xl">{companyName} Interview</p>
         </div>
-      ):(<div className="mt-6 flex gap-4">
-          <p>Question {index + 1}</p>
+      ):(<div className="mt-6 mb-8 flex flex-col gap-4">
+          <p className="font-bold text-xl">Question {index + 1}</p>
         </div>
       )}
-      <div className="max-w-2xl bg-gray-800 p-6 rounded-lg shadow-lg text-left">
+      <div className="w-full max-w-3xl p-6 rounded-lg shadow text-left">
         {/* Animated Question */}
         <motion.h2
           key={index}
-          className="text-xl font-semibold mb-4 text-green-400"
+          className="text-xl font-semibold mb-4 text-gray-500"
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
@@ -209,13 +208,13 @@ export default function QuestionsPage() {
           {typedQuestion}
         </motion.h2>
         {audioUrl && (
-            <div className="mt-4">
+            <div className="mt-4 flex flex-col items-center">
               <audio controls autoPlay src={audioUrl} />
             </div>
         )}
         {showAnswer && (
           <motion.p
-            className="text-lg text-gray-300 mt-4"
+            className="text-lg text-gray-800 mt-4"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5 }}
