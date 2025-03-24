@@ -8,10 +8,12 @@ import Link from 'next/link';
 import { Dialog, Transition } from '@headlessui/react';
 import { Fragment } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import { getCompanyName } from '@/lib/questionData';
 
 export default function RootLayout({ children }: { children: ReactNode }) {
 
   const [user, setUser] = useState<User | null>(null);
+  const [hasInterview, setHasInterview] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter(); // Initialize router
@@ -22,10 +24,22 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
         setUser(currentUser);
       });
-      
+
       return () => unsubscribe();
     }
   }, []);
+
+  useEffect(() => {
+    const retrieveInterview = async () => {
+      if (user) {
+        const companyName = await getCompanyName(user.uid);
+        if (companyName) {
+          setHasInterview(true);
+        }
+      }
+    }
+    retrieveInterview();
+  }, [user]);
 
   const handleLogout = async () => {
     if (auth) {
@@ -60,7 +74,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               </div>
             </Link>
             <div className="hidden lg:flex space-x-8"> {/* Increased space here */}
-              <Link href="/interview-information" className={pathname === "/interview-information" ? "text-yellow-300" : "text-white"}><b>Mock Interview</b></Link>
+              <Link href={hasInterview ? "/interview-ready" : "/interview-information"} className={pathname === "/interview-information" || pathname === "/interview-ready" ? "text-yellow-300" : "text-white"}><b>My Interview</b></Link>
               <Link href="/pricing" className={pathname === "/pricing" ? "text-yellow-300" : "text-white"}><b>Pricing</b></Link>
               {user && <Link href="/profile" className={pathname === "/profile" ? "text-yellow-300" : "text-white"}><b>Profile</b></Link>}
             </div>
@@ -108,7 +122,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                   </button>
                 </div>
                 <div className="flex flex-col mt-4 space-y-4">
-                  <Link href="/interview-information" onClick={toggleDrawer} className={pathname === "/interview-information" ? "text-yellow-300" : "text-white"}><b>Mock Interview</b></Link>
+                  <Link href={hasInterview ? "/interview-ready" : "/interview-information"} onClick={toggleDrawer} className={pathname === "/interview-information" || pathname === "/interview-ready" ? "text-yellow-300" : "text-white"}><b>My Interview</b></Link>
                   <Link href="/pricing" onClick={toggleDrawer} className={pathname === "/pricing" ? "text-yellow-300" : "text-white"}><b>Pricing</b></Link>
                   {user && <Link href="/profile" onClick={toggleDrawer} className={pathname === "/profile" ? "text-yellow-300" : 'text-white'}><b>Profile</b></Link>}
                   <div>

@@ -5,7 +5,7 @@ interface FileUploadButtonProps {
   buttonText?: string;
 }
 
-const FileUploadButton: React.FC<FileUploadButtonProps> = ({ handleUpload, buttonText = 'Upload PDF' }) => {
+const FileUploadButton: React.FC<FileUploadButtonProps> = ({ handleUpload, buttonText = 'Upload Resume (PDF)' }) => {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [loading, setLoading] = useState(false);

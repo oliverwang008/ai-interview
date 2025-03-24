@@ -71,21 +71,27 @@ const InterviewInformation: React.FC = () => {
         setLoading(true);
         let generatedQuestions = '';
         let industryValue = '';
+        let resumeUrlValue = '';
         try {
-            if (!companyName) {
-                setCompanyError('Please provide company name');
-                return;
-            } else if (!resumeUrl) {
-                setResumeError('Please upload your resume');
-                return;
+            if (!companyName || (!resumeUrl && !jobDescription)) {
+                if (!companyName) {
+                    setCompanyError('Please provide company name');
+                    return;
+                }
+                if (!resumeUrl && !jobDescription) {
+                    setResumeError('Please either input the job description or upload your resume');
+                    return;
+                }
             } else {
                 if (selectedIndustry) {
                     industryValue = selectedIndustry.value;
                 }
-                generatedQuestions = await generateInterviewQuestions(resumeUrl, companyName, industryValue, jobDescription);
+                if (resumeUrl) {
+                    resumeUrlValue = resumeUrl;
+                }
+                generatedQuestions = await generateInterviewQuestions(resumeUrlValue, companyName, industryValue, jobDescription);
             }
-            
-            if (user && resumeUrl) {
+            if (user && (resumeUrl || jobDescription)) {
                 await setDoc(doc(db, "questions", user.uid), {
                     "industry": selectedIndustry? selectedIndustry.value : '',
                     "companyName": companyName,
@@ -95,8 +101,8 @@ const InterviewInformation: React.FC = () => {
                 });
             }
             router.push('/interview-ready')
-        } catch (err: any) {
-            alert(err.message || 'Failed to submit information.');
+        } catch (error) {
+            console.error('Error submit:', error);
         } finally {
             setLoading(false);
         }
@@ -232,7 +238,7 @@ const InterviewInformation: React.FC = () => {
                 />
             </div>
             <div>
-                <label className="block text-m font-medium text-gray-700">Job Description (Optional)</label>
+                <label className="block text-m font-medium text-gray-700">Job Description (Optional if resume is provided)</label>
                 <textarea
                     spellCheck="false"
                     value={jobDescription}
@@ -242,7 +248,7 @@ const InterviewInformation: React.FC = () => {
                     style={{ borderColor: '#D3D3D3', backgroundColor: 'white' }}
                 />
             </div>
-            
+            {resumeError && (<p className="text-red-500">{resumeError}</p>)}
             {fileLoading ? (
                 <p>Loading File...</p>
             ) : (
@@ -261,14 +267,12 @@ const InterviewInformation: React.FC = () => {
                         )}
                         <FileUploadButton handleUpload={handleUpload} />
                     </div>
-                {resumeError && (<p className="text-red-500">{resumeError}</p>)}
                 </div>
             )}
             {user && (
                 <div>
                     <button
                         onClick={handleSubmit}
-                        disabled={!resumeUrl}
                         className="w-full bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded mt-2"
                     >
                         Generate Interview Questions
