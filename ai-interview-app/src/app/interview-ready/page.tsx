@@ -27,14 +27,14 @@ const InterviewReady: React.FC = () => {
     useEffect(() => {
         if (!user) return;
         const fetchInterview = async () => {
-        try {
-            setLoading(true);
-            setCompanyName(await getCompanyName(user.uid));
-        } catch (error) {
-            console.error('Error fetching QAs:', error);
-        } finally {
-            setLoading(false);
-        }
+            try {
+                setLoading(true);
+                setCompanyName(await getCompanyName(user.uid));
+            } catch (error) {
+                console.error('Error fetching QAs:', error);
+            } finally {
+                setLoading(false);
+            }
         };
         fetchInterview();
     }, [user]);

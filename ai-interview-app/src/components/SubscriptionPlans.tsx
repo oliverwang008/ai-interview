@@ -75,7 +75,7 @@ const SubscriptionPlans = ({ onProcessStart, onProcessEnd }: SubscriptionPlansPr
     if (user) {
       onProcessStart();
       try {
-          const response = await fetch('https://asia-southeast1-writingduck-stripe.cloudfunctions.net/payment/create-checkout-session', {
+          const response = await fetch('https://payment-111262394952.us-west2.run.app/create-checkout-session', {
               method: 'POST',
               headers: {
                   'Content-Type': 'application/json',
