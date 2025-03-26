@@ -9,6 +9,7 @@ import { analytics, logEvent } from '../firebase';
 
 interface Plan {
   name: string;
+  oldPrice: string | null;
   price: string;
   lookup_key: string;
   features: string[];
@@ -36,21 +37,24 @@ const SubscriptionPlans = ({ onProcessStart, onProcessEnd }: SubscriptionPlansPr
   [
     {
       name: 'Free',
+      oldPrice: null,
       price: '0',
       lookup_key: '',
-      features: ['5 Credit to Start', 'Get Credit Upon Signup', 'Explore All Features for Free', 'Receive Basic Support'],
+      features: ['Free Trial Interview', 'Get Credit Upon Signup', 'Receive Basic Support'],
     },
     {
       name: 'One Week',
-      price: '8',
-      lookup_key: 'writing-duck-one-week-usd',
-      features: ['Receive 80 Credit', 'One-Time Payment', 'Unlock Full Feature Access', 'Receive Basic Support'],
+      oldPrice: '20',
+      price: '10',
+      lookup_key: 'aioffer-me-one-week-usd',
+      features: ['One-Time Payment', 'Unlock Full Feature Access', 'Receive Basic Support'],
     },
     {
       name: 'One Month',
-      price: '22',
-      lookup_key: 'writing-duck-one-month-usd',
-      features: ['Receive 300 Credit', 'One-Time Payment', 'Enjoy 30% Savings', 'Receive Priority Support'],
+      oldPrice: '60',
+      price: '30',
+      lookup_key: 'aioffer-me-one-month-usd',
+      features: ['One-Time Payment', 'Enjoy 25% Savings', 'Receive Priority Support'],
     },
   ];
 
@@ -129,9 +133,15 @@ const SubscriptionPlans = ({ onProcessStart, onProcessEnd }: SubscriptionPlansPr
               <h2 className="text-2xl font-semibold mb-4 text-center">
                 {pkg.name}
               </h2>
-              <p className="text-lg font-bold text-center mb-2">
-                USD ${pkg.price}
-              </p>
+              
+              <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                {pkg.oldPrice && (
+                  <div className="text-lg text-center mb-2" style={{ textDecoration: 'line-through', color: 'gray', marginRight: '8px' }}>
+                    ${pkg.oldPrice}
+                  </div>
+                )}
+                <div className="text-2xl font-bold text-center mb-2">${pkg.price}</div>
+              </div>
               <ul className="list-none space-y-2">
                 {pkg.features.map((feature, featureIndex) => (
                   <li key={featureIndex} className="flex items-center">
@@ -153,13 +163,13 @@ const SubscriptionPlans = ({ onProcessStart, onProcessEnd }: SubscriptionPlansPr
                   </li>
                 ))}
               </ul>
-              <div className="mt-4 text-center">
+              <div className="mt-8 text-center">
                 {user && pkg.name === 'Free' ? null : (
                   <button
                     className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
                     onClick={() => showTerms(pkg)}
                   >
-                    Select Package
+                    Upgrade to Premium
                   </button>
                 )}
               </div>

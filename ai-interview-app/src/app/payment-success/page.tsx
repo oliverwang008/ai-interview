@@ -36,10 +36,10 @@ const PaymentSuccessContent: React.FC = () => {
                 if (responseBody.email && responseBody.lookup_key) {
                     getUserByEmail(responseBody.email).then(async (existingUser) => {
                         if (existingUser && responseBody.lookup_key == 'aioffer-me-one-week-usd') {
-                            await updateUser(existingUser.id, 80);
+                            await updateUser(existingUser.id, 200);
                             setResult('success');       
                         } else if (existingUser && responseBody.lookup_key == 'aioffer-me-one-month-usd') {
-                            await updateUser(existingUser.id, 300); 
+                            await updateUser(existingUser.id, 500); 
                             setResult('success');      
                         }
                     });

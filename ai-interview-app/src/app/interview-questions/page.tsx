@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { getAuth } from 'firebase/auth';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { getQA, getCompanyName } from "@/lib/questionData";
+import { getQA, getCompanyName, getQuestionNumber } from "@/lib/questionData";
 import { motion } from "framer-motion";
 import { synthesizeSpeech } from '@/lib/textToSpeech';
 import { ArrowLeftIcon, ArrowRightIcon } from '@heroicons/react/20/solid';
@@ -25,6 +25,7 @@ export default function QuestionsPage() {
   const [user, setUser] = useState<User | null>(null);
   const [questions, setQuestions] = useState<QA[]>([{question:"this is a test question, please press next to continue", answer: ""}]);
   const [currentQA, setCurrentQA] = useState<QA>({question:"", answer: ""});
+  const [questionNumber, setQuestionNumber] = useState(2);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [companyName, setCompanyName] = useState("");
   const [loading, setLoading] = useState(false);
@@ -74,6 +75,15 @@ export default function QuestionsPage() {
     };
     fetchQA();
   }, [user]);
+
+  useEffect(() => {
+    const setNumber = async () => {
+        if(user) {
+            setQuestionNumber(await getQuestionNumber(user.uid));
+        }
+    }
+    setNumber();
+   }, [user]);
 
 
   useEffect(() => {
@@ -254,9 +264,9 @@ export default function QuestionsPage() {
           )}
           <button
             onClick={showNextQuestion}
-            disabled={index > 8}
+            disabled={index > questionNumber-2}
             className={`px-4 py-2 rounded-full transition ${
-              index > 8 ? 'bg-gray-300 cursor-not-allowed' : 'bg-red-500 hover:bg-red-600 text-white'
+              index > questionNumber-2 ? 'bg-gray-300 cursor-not-allowed' : 'bg-red-500 hover:bg-red-600 text-white'
             }`}
           >
             <ArrowRightIcon className="h-6 w-6" />

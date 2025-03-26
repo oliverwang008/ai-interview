@@ -1,11 +1,9 @@
 'use client';
 import { useState, useEffect, Suspense } from 'react';
 import { getAuth, signInWithPopup, GoogleAuthProvider, sendSignInLinkToEmail, signInWithEmailLink, isSignInWithEmailLink, onAuthStateChanged } from 'firebase/auth';
-//import { app } from '@/firebase'; // Import your Firebase app initialization
 import { getUserByEmail, createUser } from '@/lib/userData';
 import { useRouter } from 'next/navigation'; // Import useRouter
 import { useSearchParams } from 'next/navigation';
-import { FaCoins } from 'react-icons/fa';
 
 const LoginContent = () => {
   const [email, setEmail] = useState('');
@@ -133,9 +131,6 @@ const LoginContent = () => {
     ) : (
     <div className="flex items-center justify-center min-h-screen bg-gray-100 ">
     <div className="mt-[-10rem]">
-        <div style={{display:'flex', alignItems:'top', color: 'gray', marginBottom: '10px'}}>
-              <FaCoins size={26} style={{ marginRight: '10px'}}/> Get 5 free credits on your first login
-            </div>
         <div className="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
             <div className="flex justify-center mb-4">
             {/*<img src="/duck-icon.png" alt="WritingDuck.ai Logo" className="h-6 w-7 mr-2" />*/}

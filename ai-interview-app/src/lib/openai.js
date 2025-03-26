@@ -37,7 +37,7 @@ export async function extractTextFromPDF(pdfUrl) {
  * @param {string} jobDescription
  * @returns {Promise<string>} - A list of generated interview questions.
  */
-export async function generateInterviewQuestions(resumeUrl, companyName, industry, jobDescription) {
+export async function generateInterviewQuestions(resumeUrl, companyName, industry, jobDescription, questionNumber) {
   const apiKey = process.env.NEXT_PUBLIC_OPENAI_API_KEY; // Securely store your API key
   const apiUrl = 'https://api.openai.com/v1/chat/completions'; // Or other endpoint
 
@@ -63,8 +63,9 @@ export async function generateInterviewQuestions(resumeUrl, companyName, industr
         model: "gpt-4-turbo",
         messages: [
           {role: `system`, content: `You are a helpful assistant.`},
-          {role: `user`, content: `Generate 10 interview questions and corresponding sample answers based on the industry (if not NA), company (if not NA), job description (if not NA) and the resume (if not NA) provided below:\n\n
-                                  - put the questions in a json list in the format of [{"question": <question content>, "answer": <answer content>}], return a string and do not put "json" at start and do not include backslash \n\n
+          {role: `user`, content: `Generate ${questionNumber} interview questions and corresponding sample answers based on the industry (if not NA), company (if not NA), job description (if not NA) and the resume (if not NA) provided below:\n\n
+                                  - put the questions in a json list in the format of [{"question": <question content>, "answer": <answer content>}], return a string and do not put "json" at start and do not include backslash\n\n
+                                  - the first question should always be about asking the interviewee to introduce himself and/or the reason of applying\n\n
                                   - make sure that the questions and sample answers feel like being said by a human instead of AI\n\n
                                   - make sure that some questions are about the requirements in job description (if not NA) and some other questions are about the past expriences mentioned in the resume (if not NA)\n\n
                                   - industry: ${industry ? industry : 'NA'}\n\n

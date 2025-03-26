@@ -39,7 +39,7 @@ export async function createUser(uid: string, email: string) {
     const userDocRef = doc(db, 'users', uid);
     await setDoc(userDocRef, {
       email: email,
-      credit: 5,
+      credit: 1,
       premium: false,
     });
     console.log(`User with UID ${uid} created`);
@@ -56,7 +56,7 @@ export async function updateUser(uid: string, credit: number) {
 
     const currentTime = Date.now();
     let expiryTime = 0;
-    if (credit == 80) {
+    if (credit == 200) {
       expiryTime = currentTime + (7 * 24 * 60 * 60 * 1000);
     } else {
       expiryTime = currentTime + (30 * 24 * 60 * 60 * 1000);
@@ -110,7 +110,7 @@ export async function fetchUserProfile(uid: string) {
         expiry: userData.expiry || null,
       };
   } else {
-      return null
+      return null;
   }
 }
 
@@ -120,6 +120,6 @@ export async function fetchUserPremium(uid: string) {
       const premium = userData.premium;
       return premium;
   } else {
-      return null
+      return false;
   }
 }

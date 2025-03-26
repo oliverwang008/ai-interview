@@ -9,6 +9,7 @@ import { useRouter } from 'next/navigation';
 import Select from 'react-select';
 import FileUploadButton from '@/components/FileUploadButton';
 import Loading from '@/components/Loading';
+import { fetchUserPremium } from '@/lib/userData';
 
 interface IndustryOption {
     value: string;
@@ -46,7 +47,9 @@ const InterviewInformation: React.FC = () => {
     const [jobDescription, setJobDescription] = useState('');
     const [loading, setLoading] = useState(false);
     const [user, setUser] = useState<User | null>(null);
+    const [userPremium, setUserPremium] = useState(false);
     const [resumeUrl, setResumeUrl] = useState<string | null>(null);
+    const [questionNumber, setQuestionNumber] = useState(2);
     const router = useRouter();
     const [pdfDocuments, setPdfDocuments] = useState<PdfDocument[]>([]);
     const [fileLoading, setFileLoading] = useState(false);
@@ -61,11 +64,21 @@ const InterviewInformation: React.FC = () => {
         if (auth) {
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             setUser(currentUser);
+            
         });
         
         return () => unsubscribe();
         }
     }, []);
+
+    useEffect(() => {
+        const setPremium = async () => {
+            if(user) {
+                setUserPremium(await fetchUserPremium(user.uid));
+            }
+        }
+        setPremium();
+    }, [user]);
 
     const handleSubmit = async () => {
         setLoading(true);
@@ -73,12 +86,12 @@ const InterviewInformation: React.FC = () => {
         let industryValue = '';
         let resumeUrlValue = '';
         try {
-            if (!companyName || (!resumeUrl && !jobDescription)) {
+            if (!companyName || (pdfDocuments.length <= 0 && !jobDescription)) {
                 if (!companyName) {
                     setCompanyError('Please provide company name');
                     return;
                 }
-                if (!resumeUrl && !jobDescription) {
+                if (pdfDocuments.length <= 0 && !jobDescription) {
                     setResumeError('Please either input the job description or upload your resume');
                     return;
                 }
@@ -89,12 +102,13 @@ const InterviewInformation: React.FC = () => {
                 if (resumeUrl) {
                     resumeUrlValue = resumeUrl;
                 }
-                generatedQuestions = await generateInterviewQuestions(resumeUrlValue, companyName, industryValue, jobDescription);
+                generatedQuestions = await generateInterviewQuestions(resumeUrlValue, companyName, industryValue, jobDescription, questionNumber);
             }
             if (user && (resumeUrl || jobDescription)) {
                 await setDoc(doc(db, "questions", user.uid), {
                     "industry": selectedIndustry? selectedIndustry.value : '',
                     "companyName": companyName,
+                    "questionNumber": questionNumber,
                     "jobDescription": jobDescription,
                     "QA": generatedQuestions,
                     "timestamp": new Date(),
@@ -205,6 +219,12 @@ const InterviewInformation: React.FC = () => {
         fetchResumeUrl();
     }, [user]);
 
+    useEffect(() => {
+        if(pdfDocuments.length > 0) {
+            setResumeUrl(pdfDocuments[0].url);
+        }
+    }, [pdfDocuments]);
+
     if (!isClient) {
         return <Loading message="Loading Page..." />;
     }
@@ -237,7 +257,7 @@ const InterviewInformation: React.FC = () => {
                     placeholder="Select Industry"
                 />
             </div>
-            <div>
+            <div className="mb-3">
                 <label className="block text-m font-medium text-gray-700">Job Description (Optional if resume is provided)</label>
                 <textarea
                     spellCheck="false"
@@ -269,12 +289,35 @@ const InterviewInformation: React.FC = () => {
                     </div>
                 </div>
             )}
+            <div className="pb-3 mt-3">
+                <label className="block text-m font-medium text-gray-700">Number of Questions</label>
+                <select
+                    value={questionNumber}
+                    onChange={(e) => setQuestionNumber(parseInt(e.target.value))}
+                    className="mt-1 block w-full rounded-md border p-2 focus:border-indigo-500 focus:ring-indigo-500"
+                    style={{ borderColor: '#D3D3D3', backgroundColor: 'white' }}
+                >
+                    <option value={2}>2 Questions</option>
+                    {userPremium ? (
+                        <>
+                            <option value={20}>10 Questions</option>
+                            <option value={15}>15 Questions</option>
+                        </>
+                    ) : (
+                        <>
+                            <option value={10} disabled>10 Questions (Premium Only)</option>
+                            <option value={15} disabled>15 Questions (Premium Only)</option>
+                        </>
+                    )}
+                </select>
+            </div>
+
             {user && (
                 <div>
                     <button
                         onClick={handleSubmit}
                         disabled = {fileLoading}
-                        className="w-full bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded mt-2"
+                        className="w-full bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded mt-5"
                     >
                         Generate Interview Questions
                     </button>

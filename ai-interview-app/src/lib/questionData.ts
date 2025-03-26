@@ -12,6 +12,17 @@ export async function getCompanyName(uid: string) {
   }
 }
 
+export async function getQuestionNumber(uid: string) {
+  const questionDocRef = doc(db, 'questions', uid);
+  const questionDocSnap = await getDoc(questionDocRef);
+  if (questionDocSnap.exists()) {
+    return questionDocSnap.data().questionNumber;
+  } else {
+    console.log('companyName not found.');
+    return 2;
+  }
+}
+
 export async function getQA(uid: string) {
   const questionDocRef = doc(db, 'questions', uid);
   const questionDocSnap = await getDoc(questionDocRef);
