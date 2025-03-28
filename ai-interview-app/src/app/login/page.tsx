@@ -1,9 +1,10 @@
 'use client';
 import { useState, useEffect, Suspense } from 'react';
-import { getAuth, signInWithPopup, GoogleAuthProvider, sendSignInLinkToEmail, signInWithEmailLink, isSignInWithEmailLink, onAuthStateChanged } from 'firebase/auth';
+import { getAuth, signInWithPopup, GoogleAuthProvider, sendSignInLinkToEmail, signInWithEmailLink, isSignInWithEmailLink, onAuthStateChanged, User } from 'firebase/auth';
 import { getUserByEmail, createUser } from '@/lib/userData';
 import { useRouter } from 'next/navigation'; // Import useRouter
 import { useSearchParams } from 'next/navigation';
+import { getCompanyName } from '@/lib/questionData';
 
 const LoginContent = () => {
   const [email, setEmail] = useState('');
@@ -27,25 +28,25 @@ const LoginContent = () => {
                 .then(() => {
                 // Sign-in successful, now use onAuthStateChanged
                 const unsubscribe = onAuthStateChanged(auth, (user) => {
-                    if (user) {
-                        getUserByEmail(storedEmail).then((existingUser) => {
-                            if (!existingUser) {
-                            createUser(user.uid, storedEmail)
-                                .then(() => {
-                                window.localStorage.removeItem('emailForSignIn');
-                                console.log('emailForSignIn removed from localStorage');
-                                })
-                                .catch((error) => {
-                                console.error('Error creating user:', error);
-                                });
-                            } else {
-                            window.localStorage.removeItem('emailForSignIn');
-                            console.log('emailForSignIn removed from localStorage');
-                            }
-                        });
+                  if (user) {
+                      getUserByEmail(storedEmail).then((existingUser) => {
+                          if (!existingUser) {
+                          createUser(user.uid, storedEmail)
+                              .then(() => {
+                              window.localStorage.removeItem('emailForSignIn');
+                              console.log('emailForSignIn removed from localStorage');
+                              })
+                              .catch((error) => {
+                              console.error('Error creating user:', error);
+                              });
+                          } else {
+                          window.localStorage.removeItem('emailForSignIn');
+                          console.log('emailForSignIn removed from localStorage');
+                          }
+                      });
                     unsubscribe();
-                    router.push('/'); // Redirect to ielts task 1 after successful login
-                    }
+                    router.push('/interview-ready'); // Redirect to ielts task 1 after successful login
+                  }
                 });
                 })
                 .catch((error) => {
@@ -74,7 +75,7 @@ const LoginContent = () => {
             });
         }
         setIsGoogleLoading(false);
-        router.push('/');// Redirect after successful google login
+        router.push('/interview-ready');
       } catch (error) {
         console.error('Email link sign-in error:', error);
       }
@@ -169,7 +170,7 @@ const LoginContent = () => {
                     d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
                 />
                 </svg>
-                Send Link to My Email
+                  Email Me a Sign-In Link
                 </div>
                 </button>
             </div>
@@ -183,7 +184,7 @@ const LoginContent = () => {
                 >
                 <div className="flex justify-center">
                 <img src="/google.png" alt="WritingDuck.ai Logo" className="h-6 w-6 mr-2" />
-                Google Login
+                  Google Login
                 </div>
                 </button>
             </div>

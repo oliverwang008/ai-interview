@@ -39,6 +39,12 @@ const InterviewReady: React.FC = () => {
         fetchInterview();
     }, [user]);
 
+    useEffect(() => {
+        if (companyName == null) {
+            router.push('/interview-information');
+        }
+    }, [companyName]);
+
     if (loading || !user) {
         return <Loading message="Loading..." />;
     }

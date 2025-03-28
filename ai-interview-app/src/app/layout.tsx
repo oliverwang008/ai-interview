@@ -9,12 +9,15 @@ import { Dialog, Transition } from '@headlessui/react';
 import { Fragment } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { getCompanyName } from '@/lib/questionData';
+import LogoutDialog from '@/components/LogoutDialog';
+import Footer from '@/components/Footer';
 
 export default function RootLayout({ children }: { children: ReactNode }) {
 
   const [user, setUser] = useState<User | null>(null);
   const [hasInterview, setHasInterview] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter(); // Initialize router
 
@@ -45,8 +48,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     if (auth) {
       try {
         await signOut(auth);
+        setIsDrawerOpen(false);
+        router.push('/logout')
       } catch (error) {
         console.error('Logout error:', error);
+      } finally {
+        console.log('User logged out');
+        setIsLogoutDialogOpen(false); // Close the dialog
       }
     }
   };
@@ -58,7 +66,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>
-        <title>AI OFFER ME</title>
+        <title>AIOffer.me</title>
         {/* <link rel="icon" href="/duck-icon.ico" /> */}
         <meta name="description" content="Your Personalized AI-Powered Interview Preparation Tool" />
         <meta name="keywords" content="AI Interview, AI Mock Interview, Mock Interview, Interview Preparation, AI Interview Questions" />
@@ -70,18 +78,20 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Link href="/">
               <div className="flex items-center">
                 {/* <img src="/duck-icon.png" alt="WritingDuck.ai Logo" className="h-6 w-7 mr-2" /> */}
-                <span className="font-bold text-xl">aioffer.me</span>
+                <span className="font-bold text-xl">AIOffer.me</span>
               </div>
             </Link>
             <div className="hidden lg:flex space-x-8"> {/* Increased space here */}
-              <Link href={hasInterview ? "/interview-ready" : "/interview-information"} className={pathname === "/interview-information" || pathname === "/interview-ready" ? "text-yellow-300" : "text-white"}><b>My Interview</b></Link>
+              {user 
+                    ? (<Link href={hasInterview ? "/interview-ready" : "/interview-information"} className={pathname === "/interview-information" || pathname === "/interview-ready" ? "text-yellow-300" : "text-white"}><b>{hasInterview ? "My Interview" : "Start Interview"}</b></Link>)
+                    : (<Link href="/login" className="text-white"><b>Start Interview</b></Link>)}
               <Link href="/pricing" className={pathname === "/pricing" ? "text-yellow-300" : "text-white"}><b>Pricing</b></Link>
               {user && <Link href="/profile" className={pathname === "/profile" ? "text-yellow-300" : "text-white"}><b>Profile</b></Link>}
             </div>
 
             <div className="hidden lg:flex">
               {user ? (
-                <button onClick={handleLogout} className="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">Logout</button>
+                <button onClick={() => setIsLogoutDialogOpen(true)} className="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">Logout</button>
               ) : (
                 <button onClick={() => router.push('/login')} className="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">Login</button>
               )}
@@ -122,12 +132,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                   </button>
                 </div>
                 <div className="flex flex-col mt-4 space-y-4">
-                  <Link href={hasInterview ? "/interview-ready" : "/interview-information"} onClick={toggleDrawer} className={pathname === "/interview-information" || pathname === "/interview-ready" ? "text-yellow-300" : "text-white"}><b>My Interview</b></Link>
+                  {user 
+                    ? (<Link href={hasInterview ? "/interview-ready" : "/interview-information"} onClick={toggleDrawer} className={pathname === "/interview-information" || pathname === "/interview-ready" ? "text-yellow-300" : "text-white"}><b>{hasInterview ? "My Interview" : "Start Interview"}</b></Link>)
+                    : (<Link href="/login" onClick={toggleDrawer} className="text-white"><b>Start Interview</b></Link>)}
                   <Link href="/pricing" onClick={toggleDrawer} className={pathname === "/pricing" ? "text-yellow-300" : "text-white"}><b>Pricing</b></Link>
                   {user && <Link href="/profile" onClick={toggleDrawer} className={pathname === "/profile" ? "text-yellow-300" : 'text-white'}><b>Profile</b></Link>}
                   <div>
                     {user ? (
-                      <button onClick={handleLogout} className="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">Logout</button>
+                      <button onClick={() => setIsLogoutDialogOpen(true)} className="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">Logout</button>
                     ) : (
                       <button onClick={() => {toggleDrawer(); router.push('/login');}} className="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">Login</button>
                     )}
@@ -138,6 +150,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           </Dialog>
         </Transition>
         <main className="mx-auto max-w-5xl p-4">{children}</main>
+        <LogoutDialog
+          isOpen={isLogoutDialogOpen}
+          onClose={() => setIsLogoutDialogOpen(false)}
+          onConfirm={handleLogout}
+        />
+        <Footer/>
       </body>
     </html>
   );

@@ -45,14 +45,14 @@ const SubscriptionPlans = ({ onProcessStart, onProcessEnd }: SubscriptionPlansPr
     {
       name: 'One Week',
       oldPrice: '20',
-      price: '10',
+      price: '9',
       lookup_key: 'aioffer-me-one-week-usd',
       features: ['One-Time Payment', 'Unlock Full Feature Access', 'Receive Basic Support'],
     },
     {
       name: 'One Month',
       oldPrice: '60',
-      price: '30',
+      price: '29',
       lookup_key: 'aioffer-me-one-month-usd',
       features: ['One-Time Payment', 'Enjoy 25% Savings', 'Receive Priority Support'],
     },
@@ -61,7 +61,6 @@ const SubscriptionPlans = ({ onProcessStart, onProcessEnd }: SubscriptionPlansPr
   const handleCloseDialog = () => {
     setIsDialogOpen(false);
   };
-
 
   const showTerms = async (plan: Plan) => {
     if (user) {
@@ -169,7 +168,11 @@ const SubscriptionPlans = ({ onProcessStart, onProcessEnd }: SubscriptionPlansPr
                     className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
                     onClick={() => showTerms(pkg)}
                   >
-                    Upgrade to Premium
+                    {user && pkg.name !== 'Free'
+                      ? "Upgrade to Premium"
+                      : "Try It Now"
+                    }
+                    
                   </button>
                 )}
               </div>

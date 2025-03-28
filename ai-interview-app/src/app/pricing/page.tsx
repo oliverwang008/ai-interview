@@ -20,7 +20,7 @@ export default function Pricing() {
 
 
     return (
-    <div>
+    <div className="mt-20">
         <SubscriptionPlans onProcessStart={handleProcessStart} onProcessEnd={handleProcessEnd}/>
     </div>);
 }

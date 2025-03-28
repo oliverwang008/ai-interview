@@ -73,38 +73,35 @@ const PaymentSuccessContent: React.FC = () => {
     ) : (
         result == 'success' ? (
 
-        <div className="flex items-center justify-center min-h-screen bg-gray-100">
-            <div className="mt-[-10rem]">
-            <div className="bg-white p-12 rounded-2xl shadow-2xl w-full max-w-lg text-center">
-            <div className="flex items-center justify-center mb-8">
-                <svg
+            <div className="flex flex-col items-center justify-start min-h-screen">
+            <div className="text-green-500 text-6xl mb-4 mt-50">
+              {/* Replace with a success icon from a library like react-icons */}
+              {/* Example using react-icons: */}
+              <svg
                 xmlns="http://www.w3.org/2000/svg"
-                className="h-20 w-20 text-green-600 animate-pulse"
                 fill="none"
                 viewBox="0 0 24 24"
+                strokeWidth={1.5}
                 stroke="currentColor"
-                >
+                className="w-16 h-16"
+              >
                 <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M5 13l4 4L19 7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                 />
-                </svg>
+              </svg>
+      
             </div>
-            <h2 className="text-3xl font-extrabold text-green-700 mb-4 tracking-tight">
-                Payment Successful!
-            </h2>
+            <p className="text-2xl font-semibold mb-6">Payment Successful!</p>
             
             <div className="mt-8">
                 <button
                 onClick={() => window.location.href = "/"} //redirect to home page.
                 className="bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-full shadow-md transition-colors duration-300"
                 >
-                Go to Home
+                Start Interview
                 </button>
-            </div>
-            </div>
             </div>
         </div>
         ) : (

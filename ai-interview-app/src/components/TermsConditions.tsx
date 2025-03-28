@@ -5,7 +5,7 @@ const TermsConditions = () => {
     <div className="space-y-4">
       <div>
         <p>
-          {`Welcome to AI Writing Duck ("we", "our", "us"). By accessing or using our website, subdomain, and services (collectively, the "Services"), you agree to comply with and be bound by these Terms and Conditions.`}
+          {`Welcome to AIOffer.me ("we", "our", "us"). By accessing or using our website, subdomain, and services (collectively, the "Services"), you agree to comply with and be bound by these Terms and Conditions.`}
         </p>
       </div>
       <div>
@@ -15,10 +15,10 @@ const TermsConditions = () => {
       </div>
       <div>
         <p>
-          {`2. Subscription Services: Our Services are available on a subscription basis. Subscription plans may offer various features, access levels, and content as detailed in the subscription description.`}
+          {`2. Subscription Services: Our Services, which include the generation of mock interviews based on user-provided resumes and job descriptions, are available on a subscription basis. Subscription plans may offer various features, access levels, and question generation limits as detailed in the subscription description.`}
         </p>
         <p className="ml-4">
-          {`2.1 Subscription Validity: The topics and attempts granted through your subscription will remain valid until the expiry date of the subscription or until the subscription is renewed. Users are encouraged to utilize their granted topics and attempts prior to the expiration of the subscription to maximize the benefits of their purchase.`}
+          {`2.1 Subscription Validity: The mock interview generations granted through your subscription will remain valid until the expiry date of the subscription or until the subscription is renewed. Users are encouraged to utilize their granted interview generations prior to the expiration of the subscription to maximize the benefits of their purchase.`}
         </p>
       </div>
       <div>
@@ -27,12 +27,12 @@ const TermsConditions = () => {
         </p>
       </div>
       <div>
-        <p>4. AI Grading Functionality:</p>
+        <p>4. AI Interview Generation Functionality:</p>
         <p className="ml-4">
-          {`4.1 AI Grading Limitation: The AI grading functionality provided within our Services is designed to assist users in improving their writing skills. However, it is important to understand that the feedback generated through this functionality does not always reflect how essays are graded in actual exams. The AI's grading criteria may differ significantly from those used in formal educational assessments.`}
+          {`4.1 AI Generation Limitation: The AI interview generation functionality provided within our Services is designed to assist users in preparing for job interviews. However, it is important to understand that the questions generated through this functionality are based on AI interpretations of the provided resumes and job descriptions and do not always reflect the specific questions that may be asked in an actual interview.`}
         </p>
         <p className="ml-4">
-          {`4.2 Feedback Purpose: The grades and feedback provided by the AI grading system are intended solely for the purpose of enhancing your writing abilities. They should not be interpreted or relied upon as an accurate prediction of potential grades you may receive in real examinations.`}
+          {`4.2 Feedback Purpose: The questions and related content provided by the AI interview generation system are intended solely for the purpose of interview preparation. They should not be interpreted or relied upon as an accurate prediction of the specific questions that will be asked in real interviews.`}
         </p>
       </div>
       <div>
@@ -43,15 +43,18 @@ const TermsConditions = () => {
         <p className="ml-4">
           {`5.2 Account Security: You are responsible for maintaining the confidentiality of your account information and for all activities that occur under your account.`}
         </p>
-      </div>
-      <div>
-        <p>
-          {`6. Content Ownership and Intellectual Property: All content, features, and functionality on the Services, including but not limited to text, graphics, logos, and software, are the exclusive property of AI Writing Duck and are protected by intellectual property laws.`}
+        <p className="ml-4">
+          {`5.3 Content Accuracy: You are responsible for ensuring the accuracy and relevance of the resume and job description content you provide to our Services.`}
         </p>
       </div>
       <div>
         <p>
-          {`7. Limitation of Liability: To the maximum extent permitted by law, AI Writing Duck will not be liable for any indirect, incidental, special, consequential, or punitive damages arising from your use or inability to use our Services.`}
+          {`6. Content Ownership and Intellectual Property: All content, features, and functionality on the Services, including but not limited to text, graphics, logos, and software, are the exclusive property of AIOffer.me and are protected by intellectual property laws.`}
+        </p>
+      </div>
+      <div>
+        <p>
+          {`7. Limitation of Liability: To the maximum extent permitted by law, AIOffer.me will not be liable for any indirect, incidental, special, consequential, or punitive damages arising from your use or inability to use our Services.`}
         </p>
       </div>
       <div>
@@ -61,7 +64,7 @@ const TermsConditions = () => {
       </div>
       <div>
         <p>
-          {`9. Contact Information: If you have any questions about these Terms and Conditions, please contact us at: support@olitech.org`}
+          {`9. Contact Information: If you have any questions about these Terms and Conditions, please contact us at: support@aioffer.me`}
         </p>
       </div>
     </div>
