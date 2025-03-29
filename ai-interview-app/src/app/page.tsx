@@ -1,16 +1,37 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FaRobot, FaCheckCircle, FaUsers, FaLightbulb } from 'react-icons/fa'; // Example icons
+import { onAuthStateChanged, User } from '@firebase/auth';
+import { auth } from '@/firebase';
 
 const HomePage: React.FC = () => {
   const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    if (auth) {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+        setUser(currentUser);
+    });
+    
+    return () => unsubscribe();
+    }
+  }, []);
+
+  const tryIt = () => {
+    if (user) {
+      router.push('/interview-ready');
+    } else {
+      router.push('/login');
+    }
+  }
 
   return (
     <div className="bg-gradient-to-br from-blue-100 to-purple-100 min-h-screen flex flex-col">
       <header className="p-6 flex justify-between items-center">
-        <h1 className="text-2xl font-bold text-gray-800">AIOffer.me</h1>
+        <h1 className="text-2xl font-bold text-gray-800">Welcome Candidate</h1>
       </header>
 
       <main className="flex-grow flex items-center justify-center p-8">
@@ -22,7 +43,7 @@ const HomePage: React.FC = () => {
             AIOffer.me provides personalized mock interviews based on your resume and job descriptions, helping you prepare like never before.
           </p>
           <button
-            onClick={() => router.push('/interview')} // Replace with your function page route
+            onClick={tryIt} // Replace with your function page route
             className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-full text-lg transition duration-300"
           >
             Try It Free!
@@ -36,8 +57,8 @@ const HomePage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="text-center">
               <FaRobot className="text-4xl text-blue-600 mb-4 mx-auto" />
-              <h3 className="text-xl font-semibold text-gray-800 mb-2">AI-Driven Questions</h3>
-              <p className="text-gray-600">Our AI analyzes your resume and job description to generate relevant interview questions.</p>
+              <h3 className="text-xl font-semibold text-gray-800 mb-2">Your Exclusive AI Interviewer</h3>
+              <p className="text-gray-600">Our AI interviewr analyzes your resume and job description to generate relevant interview questions.</p>
             </div>
             <div className="text-center">
               <FaCheckCircle className="text-4xl text-green-500 mb-4 mx-auto" />
@@ -59,7 +80,7 @@ const HomePage: React.FC = () => {
             <div>
               <h2 className="text-3xl font-semibold text-gray-800 mb-6">Unlock Your Interview Potential</h2>
               <p className="text-lg text-gray-700 mb-8">
-                With AIOffer.me, you'll gain the confidence and skills needed to excel in your next interview. Start practicing today!
+                With AIOffer.me, you will gain the confidence and skills needed to excel in your next interview. Start practicing today!
               </p>
               <button
                 onClick={() => router.push('/pricing')} // Replace with your pricing page route

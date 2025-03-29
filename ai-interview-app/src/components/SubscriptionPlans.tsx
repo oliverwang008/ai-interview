@@ -112,10 +112,10 @@ const SubscriptionPlans = ({ onProcessStart, onProcessEnd }: SubscriptionPlansPr
   };
 
   return (
-    <div className="p-4 text-gray-600">
-      <div className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="p-4 text-gray-900 ">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="lg:text-left mb-8"> {/* Added mb-8 for spacing */}
-          <p className="mt-2 text-3xl leading-8 font-extrabold tracking-tight sm:text-3xl">
+          <p className="mt-10 text-3xl leading-8 font-extrabold tracking-tight sm:text-3xl">
           Choose a Package
           </p>
         </div>
@@ -125,7 +125,7 @@ const SubscriptionPlans = ({ onProcessStart, onProcessEnd }: SubscriptionPlansPr
               key={index}
               className={
                 user && pkg.name == 'Free'
-                  ? 'bg-gray rounded-lg shadow-md p-6 border border-gray-200'
+                  ? 'bg-gray-100 rounded-lg shadow-md p-6 border border-gray-200'
                   : 'bg-white rounded-lg shadow-md p-6 border border-gray-200'
               }
             >

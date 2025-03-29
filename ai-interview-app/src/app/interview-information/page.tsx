@@ -49,12 +49,13 @@ const InterviewInformation: React.FC = () => {
     const [user, setUser] = useState<User | null>(null);
     const [userPremium, setUserPremium] = useState(false);
     const [resumeUrl, setResumeUrl] = useState<string | null>(null);
-    const [questionNumber, setQuestionNumber] = useState(2);
+    const [questionNumber, setQuestionNumber] = useState("");
     const router = useRouter();
     const [pdfDocuments, setPdfDocuments] = useState<PdfDocument[]>([]);
     const [fileLoading, setFileLoading] = useState(false);
     const [companyError, setCompanyError] = useState('');
     const [resumeError, setResumeError] = useState('');
+    const [questionError, setQuestionError] = useState('');
 
     useEffect(() => {
         setIsClient(true);
@@ -86,15 +87,17 @@ const InterviewInformation: React.FC = () => {
         let industryValue = '';
         let resumeUrlValue = '';
         try {
-            if (!companyName || (pdfDocuments.length <= 0 && !jobDescription)) {
+            if (!companyName || (pdfDocuments.length <= 0 && !jobDescription || questionNumber == "")) {
                 if (!companyName) {
                     setCompanyError('Please provide company name');
-                    return;
                 }
                 if (pdfDocuments.length <= 0 && !jobDescription) {
                     setResumeError('Please either input the job description or upload your resume');
-                    return;
                 }
+                if (questionNumber == "") {
+                    setQuestionError('Please choose the number of questions for your interview');
+                }
+                return;
             } else {
                 if (selectedIndustry) {
                     industryValue = selectedIndustry.value;
@@ -293,24 +296,28 @@ const InterviewInformation: React.FC = () => {
                 <label className="block text-m font-medium text-gray-700">Number of Questions</label>
                 <select
                     value={questionNumber}
-                    onChange={(e) => setQuestionNumber(parseInt(e.target.value))}
+                    onChange={(e) => setQuestionNumber(e.target.value)} // Set string value directly
                     className="mt-1 block w-full rounded-md border p-2 focus:border-indigo-500 focus:ring-indigo-500"
                     style={{ borderColor: '#D3D3D3', backgroundColor: 'white' }}
-                >
-                    <option value={2}>2 Questions</option>
+                    >
+                    <option value="">Select Questions</option>
+                    <option value="2">2 Questions</option>
                     {userPremium ? (
                         <>
-                            <option value={20}>10 Questions</option>
-                            <option value={15}>15 Questions</option>
+                        <option value="7">7 Questions</option>
+                        <option value="10">10 Questions</option>
+                        <option value="15">15 Questions</option>
                         </>
                     ) : (
                         <>
-                            <option value={10} disabled>10 Questions (Premium Only)</option>
-                            <option value={15} disabled>15 Questions (Premium Only)</option>
+                        <option value="7" disabled>7 Questions (Premium Only)</option>
+                        <option value="10" disabled>10 Questions (Premium Only)</option>
+                        <option value="15" disabled>15 Questions (Premium Only)</option>
                         </>
                     )}
                 </select>
             </div>
+            {questionError && (<p className="text-red-500">{questionError}</p>)}
 
             {user && (
                 <div>

@@ -20,7 +20,7 @@ export default function Pricing() {
 
 
     return (
-    <div className="mt-20">
+    <div className="bg-gradient-to-br from-blue-100 to-purple-100 min-h-screen">
         <SubscriptionPlans onProcessStart={handleProcessStart} onProcessEnd={handleProcessEnd}/>
     </div>);
 }

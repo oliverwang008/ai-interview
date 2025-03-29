@@ -8,6 +8,9 @@ import { motion } from "framer-motion";
 import { synthesizeSpeech } from '@/lib/textToSpeech';
 import { ArrowLeftIcon, ArrowRightIcon } from '@heroicons/react/20/solid';
 import Loading from "@/components/Loading";
+import { fetchUserPremium } from "@/lib/userData";
+import { useRouter } from 'next/navigation'; // or 'react-router-dom'
+import Link from "next/link";
 
 interface QA {
   question: string;
@@ -26,11 +29,14 @@ export default function QuestionsPage() {
   const [questions, setQuestions] = useState<QA[]>([{question:"this is a test question, please press next to continue", answer: ""}]);
   const [currentQA, setCurrentQA] = useState<QA>({question:"", answer: ""});
   const [questionNumber, setQuestionNumber] = useState(2);
+  const [userPremium, setUserPremium] = useState(false);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [companyName, setCompanyName] = useState("");
   const [loading, setLoading] = useState(false);
   const intervalRefQuestion = useRef<NodeJS.Timeout | null>(null);
   const intervalRefAnswer = useRef<NodeJS.Timeout | null>(null);
+
+  const router = useRouter(); // or use useHistory from react-router-dom
 
 
     useEffect(() => {
@@ -83,6 +89,15 @@ export default function QuestionsPage() {
         }
     }
     setNumber();
+   }, [user]);
+
+   useEffect(() => {
+    const setPremium = async () => {
+        if(user) {
+            setUserPremium(await fetchUserPremium(user.uid));
+        }
+    }
+    setPremium();
    }, [user]);
 
 
@@ -197,16 +212,16 @@ export default function QuestionsPage() {
   }
 
   return (
-    <div className="flex flex-col items-center justify-start min-h-screen text-gray-800 p-6">
+    <div className="bg-gradient-to-br from-blue-100 to-purple-100 flex flex-col items-center justify-start min-h-screen text-gray-800 p-6">
       {index == null ? (
         <div className="mt-6 mb-8 flex flex-col gap-4">
           <p className="font-bold text-xl">{companyName} Interview</p>
         </div>
       ):(<div className="mt-6 mb-8 flex flex-col gap-4">
-          <p className="font-bold text-xl">Question {index + 1}</p>
+          <p className="font-bold text-xl">Question {index + 1} / {questions.length}</p>
         </div>
       )}
-      <div className="w-full max-w-3xl p-6 rounded-lg shadow text-left">
+      <div className="bg-white w-full max-w-3xl p-6 rounded-lg shadow text-left">
         {/* Animated Question */}
         <motion.h2
           key={index}
@@ -218,7 +233,7 @@ export default function QuestionsPage() {
           {typedQuestion}
         </motion.h2>
         {audioUrl && (
-            <div className="mt-4 flex flex-col items-center">
+            <div className="mt-10 mb-8 flex flex-col items-center">
               <audio controls autoPlay src={audioUrl} />
             </div>
         )}
@@ -228,12 +243,28 @@ export default function QuestionsPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5 }}
+            style={{
+              filter: `${userPremium ? 'blur(0px)' : 'blur(5px)'}`,
+            }}
           >
             {typedAnswer}
           </motion.p>
         )}
         
       </div>
+      {(!userPremium && showAnswer && index !== null) ? 
+        (
+          <p className="text-gray-700 mt-4">
+            See clear answers and practice without limits!{' '}
+            <Link href="/pricing" className="text-blue-600 hover:underline">
+              Upgrade to Premium
+            </Link>{' '}
+            today.
+          </p>
+        ):(
+          null
+        )
+      }
       {index == null ? (
         <div className="mt-6 flex gap-4">
             <button
@@ -254,14 +285,32 @@ export default function QuestionsPage() {
           >
             <ArrowLeftIcon className="h-6 w-6" />
           </button>
-          {!showAnswer && (
+          {!showAnswer ? (
             <button
               onClick={revealAnswer}
               className={"px-4 py-2 rounded-full bg-blue-500 hover:bg-blue-600 text-white"}
             >
               Show Sample Answer
             </button>
-          )}
+            ) : (
+              userPremium ? (
+                <button
+                  onClick={revealAnswer}
+                  disabled
+                  className={"px-4 py-2 rounded-full bg-gray-500 hover:bg-gray-600 text-white"}
+                >
+                  Show Sample Answer
+                </button>
+              ) : (
+                <button
+                  onClick={() => router.push('/pricing')}
+                  className={"px-4 py-2 rounded-full bg-green-500 hover:bg-green-600 text-white"}
+                >
+                  Upgrade to Premium
+                </button>
+              )
+            )
+          }
           <button
             onClick={showNextQuestion}
             disabled={index > questionNumber-2}

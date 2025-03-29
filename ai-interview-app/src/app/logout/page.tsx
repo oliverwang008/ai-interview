@@ -7,7 +7,7 @@ const LogoutSuccessPage: React.FC = () => {
   const router = useRouter(); // or use useHistory from react-router-dom
 
   return (
-    <div className="flex flex-col items-center justify-start min-h-screen bg-gray-100">
+    <div className="bg-gradient-to-br from-blue-100 to-purple-100 flex flex-col items-center justify-start min-h-screen bg-gray-100">
       <div className="text-green-500 text-6xl mb-4 mt-50">
         {/* Replace with a success icon from a library like react-icons */}
         {/* Example using react-icons: */}

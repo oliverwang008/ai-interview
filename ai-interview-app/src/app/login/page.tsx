@@ -1,10 +1,9 @@
 'use client';
 import { useState, useEffect, Suspense } from 'react';
-import { getAuth, signInWithPopup, GoogleAuthProvider, sendSignInLinkToEmail, signInWithEmailLink, isSignInWithEmailLink, onAuthStateChanged, User } from 'firebase/auth';
+import { getAuth, signInWithPopup, GoogleAuthProvider, sendSignInLinkToEmail, signInWithEmailLink, isSignInWithEmailLink, onAuthStateChanged } from 'firebase/auth';
 import { getUserByEmail, createUser } from '@/lib/userData';
 import { useRouter } from 'next/navigation'; // Import useRouter
 import { useSearchParams } from 'next/navigation';
-import { getCompanyName } from '@/lib/questionData';
 
 const LoginContent = () => {
   const [email, setEmail] = useState('');
@@ -130,7 +129,7 @@ const LoginContent = () => {
         `}</style>
         </div>
     ) : (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100 ">
+    <div className="bg-gradient-to-br from-blue-100 to-purple-100 flex items-center justify-center min-h-screen">
     <div className="mt-[-10rem]">
         <div className="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
             <div className="flex justify-center mb-4">

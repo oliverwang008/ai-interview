@@ -83,7 +83,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </Link>
             <div className="hidden lg:flex space-x-8"> {/* Increased space here */}
               {user 
-                    ? (<Link href={hasInterview ? "/interview-ready" : "/interview-information"} className={pathname === "/interview-information" || pathname === "/interview-ready" ? "text-yellow-300" : "text-white"}><b>{hasInterview ? "My Interview" : "Start Interview"}</b></Link>)
+                    ? (<Link href="/interview-ready" className={pathname === "/interview-information" || pathname === "/interview-ready" ? "text-yellow-300" : "text-white"}><b>{hasInterview ? "My Interview" : "Start Interview"}</b></Link>)
                     : (<Link href="/login" className="text-white"><b>Start Interview</b></Link>)}
               <Link href="/pricing" className={pathname === "/pricing" ? "text-yellow-300" : "text-white"}><b>Pricing</b></Link>
               {user && <Link href="/profile" className={pathname === "/profile" ? "text-yellow-300" : "text-white"}><b>Profile</b></Link>}
@@ -133,7 +133,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 </div>
                 <div className="flex flex-col mt-4 space-y-4">
                   {user 
-                    ? (<Link href={hasInterview ? "/interview-ready" : "/interview-information"} onClick={toggleDrawer} className={pathname === "/interview-information" || pathname === "/interview-ready" ? "text-yellow-300" : "text-white"}><b>{hasInterview ? "My Interview" : "Start Interview"}</b></Link>)
+                    ? (<Link href="/interview-ready" onClick={toggleDrawer} className={pathname === "/interview-information" || pathname === "/interview-ready" ? "text-yellow-300" : "text-white"}><b>{hasInterview ? "My Interview" : "Start Interview"}</b></Link>)
                     : (<Link href="/login" onClick={toggleDrawer} className="text-white"><b>Start Interview</b></Link>)}
                   <Link href="/pricing" onClick={toggleDrawer} className={pathname === "/pricing" ? "text-yellow-300" : "text-white"}><b>Pricing</b></Link>
                   {user && <Link href="/profile" onClick={toggleDrawer} className={pathname === "/profile" ? "text-yellow-300" : 'text-white'}><b>Profile</b></Link>}
@@ -149,7 +149,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </Transition.Child>
           </Dialog>
         </Transition>
-        <main className="mx-auto max-w-5xl p-4">{children}</main>
+        <main className="mx-auto bg-gray-100">{children}</main>
         <LogoutDialog
           isOpen={isLogoutDialogOpen}
           onClose={() => setIsLogoutDialogOpen(false)}

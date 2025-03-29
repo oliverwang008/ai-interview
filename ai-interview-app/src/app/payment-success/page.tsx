@@ -97,7 +97,7 @@ const PaymentSuccessContent: React.FC = () => {
             
             <div className="mt-8">
                 <button
-                onClick={() => window.location.href = "/"} //redirect to home page.
+                onClick={() => window.location.href = "/interview-information"} //redirect to home page.
                 className="bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-full shadow-md transition-colors duration-300"
                 >
                 Start Interview

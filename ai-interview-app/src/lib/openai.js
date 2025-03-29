@@ -64,7 +64,7 @@ export async function generateInterviewQuestions(resumeUrl, companyName, industr
         messages: [
           {role: `system`, content: `You are a helpful assistant.`},
           {role: `user`, content: `Generate ${questionNumber} interview questions and corresponding sample answers based on the industry (if not NA), company (if not NA), job description (if not NA) and the resume (if not NA) provided below:\n\n
-                                  - put the questions in a json list in the format of [{"question": <question content>, "answer": <answer content>}], return a string and do not put "json" at start and do not include backslash\n\n
+                                  - put the questions in a json list in the format of [{"question": <question content>, "answer": <answer content>}], do not put "json" at start and DO NOT include backslash ('\\') character\n\n
                                   - the first question should always be about asking the interviewee to introduce himself and/or the reason of applying\n\n
                                   - make sure that the questions and sample answers feel like being said by a human instead of AI\n\n
                                   - make sure that some questions are about the requirements in job description (if not NA) and some other questions are about the past expriences mentioned in the resume (if not NA)\n\n

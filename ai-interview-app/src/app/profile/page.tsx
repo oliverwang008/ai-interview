@@ -81,7 +81,7 @@ const ProfilePage: React.FC = () => {
   }
 
   return (
-    <div className="flex justify-center items-center min-h-screen text-gray-600">
+    <div className="bg-gradient-to-br from-blue-100 to-purple-100 flex justify-center items-center min-h-screen text-gray-800">
       <div className="mt-[-10rem] bg-white p-8 rounded shadow-md w-full max-w-md">
         <h2 className="text-2xl font-semibold mb-4 text-center">User Profile</h2>
         <div className="mb-4">
@@ -89,15 +89,6 @@ const ProfilePage: React.FC = () => {
           <input
             type="text"
             value={userProfile.email || 'N/A'}
-            disabled
-            className="w-full px-3 py-2 border rounded disabled:bg-gray-200"
-          />
-        </div>
-        <div className="mb-4">
-          <label className="block text-gray-700 text-sm font-bold mb-2">Credit Left:</label>
-          <input
-            type="text"
-            value={userProfile.credit !== null ? userProfile.credit.toString() : 'N/A'}
             disabled
             className="w-full px-3 py-2 border rounded disabled:bg-gray-200"
           />
