@@ -5,7 +5,7 @@ import { auth } from '../firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import TermsConditions from '@/components/TermsConditions';
-import { analytics, logEvent } from '../firebase';
+import { analytics, logEvent } from '@/firebase';
 
 interface Plan {
   name: string;

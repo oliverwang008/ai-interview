@@ -10,6 +10,7 @@ import { ArrowLeftIcon, ArrowRightIcon } from '@heroicons/react/20/solid';
 import Loading from "@/components/Loading";
 import { fetchUserPremium } from "@/lib/userData";
 import { useRouter } from 'next/navigation'; // or 'react-router-dom'
+import { analytics, logEvent } from '@/firebase';
 import Link from "next/link";
 
 interface QA {
@@ -119,6 +120,9 @@ export default function QuestionsPage() {
   }, [currentQA]);
 
   const startInterview = async () => {
+    if (analytics) {
+      logEvent(analytics, 'show_questions');
+    }
     setLoading(true);
     setTypedQuestion("");
     setTypedAnswer("");
@@ -186,6 +190,9 @@ export default function QuestionsPage() {
   };
 
   const revealAnswer = () => {
+    if (analytics) {
+      logEvent(analytics, 'show_answer');
+    }
     if (intervalRefAnswer.current) {
       clearInterval(intervalRefAnswer.current as NodeJS.Timeout); // Type assertion
     }

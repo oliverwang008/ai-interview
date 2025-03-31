@@ -1,7 +1,7 @@
 'use client'
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { auth } from '@/firebase';
+import { analytics, auth, logEvent } from '@/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { getCompanyName } from '@/lib/questionData';
 import Loading from '@/components/Loading';
@@ -64,6 +64,9 @@ const InterviewReady: React.FC = () => {
     }
 
     const anotherInterview = () => {
+        if (analytics) {
+            logEvent(analytics, 'another_interview');
+          }
         if (userPremium) {
             router.push('/interview-information');
         } else {
@@ -73,9 +76,9 @@ const InterviewReady: React.FC = () => {
     }
 
     return (
-        <div className=" bg-gray-50 " style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', height: '100vh'}}>
-            <p className="text-xl font-semibold mb-6 text-gray-800 mt-30" style={{ fontSize: '1.5rem' }}>Welcome to {companyName}</p>
-            <p className="text-xl font-semibold mb-6 text-gray-500 mt-2" style={{ fontSize: '1.5rem', textAlign: 'center', marginLeft: '20px', marginRight: '20px'}}>Your AI interviewer is now ready to meet you :)</p>
+        <div className=" bg-gray-50 " style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', justifyContent: 'flex-start', height: '80vh'}}>
+            <p className="p-5 text-xl font-semibold mb-6 text-gray-800 mt-30" style={{ fontSize: '1.5rem' }}>Welcome to {companyName}</p>
+            <p className="p-5 text-xl font-semibold mb-6 text-gray-500 mt-2" style={{ fontSize: '1.5rem', textAlign: 'center', marginLeft: '20px', marginRight: '20px'}}>Your AI interviewer is now ready to meet you :)</p>
             <button
                 onClick={() => { router.push('/interview-questions') }}
                 className="w-60 mt-3 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
@@ -93,7 +96,7 @@ const InterviewReady: React.FC = () => {
                 ) : (
                     <button
                         onClick={anotherInterview}
-                        className="w-60 mt-10 bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded"
+                        className="w-60 mt-10 bg-indigo-500 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded"
                     >
                         Prepare Another Interview
                     </button>
@@ -102,7 +105,7 @@ const InterviewReady: React.FC = () => {
             
             {interviewError ? 
                 (
-                <p className="text-gray-700 mt-4">
+                <p className="p-5 text-gray-700 mt-4">
                     Ready for more interview practice?{' '}
                     <Link href="/pricing" className="text-blue-600 hover:underline">
                       Unlock Premium

@@ -1,3 +1,4 @@
+import Script from 'next/script';
 import React from 'react';
 
 const TermsConditions = () => {
@@ -64,9 +65,25 @@ const TermsConditions = () => {
       </div>
       <div>
         <p>
-          {`9. Contact Information: If you have any questions about these Terms and Conditions, please contact us at: support@aioffer.me`}
+          {`9. Contact Information: If you have any questions about these Terms and Conditions, please contact us at: support@olitech.org`}
         </p>
       </div>
+      <Script id="gtag-event-helper" strategy="afterInteractive">
+        {`
+          function gtagSendEvent(url) {
+            var callback = function () {
+              if (typeof url === 'string') {
+                window.location = url;
+              }
+            };
+            gtag('event', 'button_click', {
+              'event_callback': callback,
+              'event_timeout': 2000,
+            });
+            return false;
+          }
+        `}
+      </Script>
     </div>
   );
 };

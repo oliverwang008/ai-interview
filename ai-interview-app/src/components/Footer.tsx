@@ -33,7 +33,7 @@ const Footer: React.FC = () => {
             </a>
             <span className="hidden md:inline">|</span>
             <Link
-              href="https://www.facebook.com/profile.php?id=61569451704433"
+              href="/privacy-policy"
               className="text-blue-500 hover:underline"
             >
               Privacy Policy

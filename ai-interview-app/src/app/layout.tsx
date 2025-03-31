@@ -139,7 +139,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                   {user && <Link href="/profile" onClick={toggleDrawer} className={pathname === "/profile" ? "text-yellow-300" : 'text-white'}><b>Profile</b></Link>}
                   <div>
                     {user ? (
-                      <button onClick={() => setIsLogoutDialogOpen(true)} className="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">Logout</button>
+                      <button onClick={() => {toggleDrawer(); setIsLogoutDialogOpen(true)}} className="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">Logout</button>
                     ) : (
                       <button onClick={() => {toggleDrawer(); router.push('/login');}} className="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">Login</button>
                     )}

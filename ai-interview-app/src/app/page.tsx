@@ -5,10 +5,17 @@ import { useRouter } from 'next/navigation';
 import { FaRobot, FaCheckCircle, FaUsers, FaLightbulb } from 'react-icons/fa'; // Example icons
 import { onAuthStateChanged, User } from '@firebase/auth';
 import { auth } from '@/firebase';
+import { analytics, logEvent } from '@/firebase';
 
 const HomePage: React.FC = () => {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    if (analytics) {
+      logEvent(analytics, 'homepage_view');
+    }
+  }, []);
 
   useEffect(() => {
     if (auth) {
@@ -21,6 +28,9 @@ const HomePage: React.FC = () => {
   }, []);
 
   const tryIt = () => {
+    if (analytics) {
+      logEvent(analytics, 'try_it');
+    }
     if (user) {
       router.push('/interview-ready');
     } else {
@@ -31,7 +41,7 @@ const HomePage: React.FC = () => {
   return (
     <div className="bg-gradient-to-br from-blue-100 to-purple-100 min-h-screen flex flex-col">
       <header className="p-6 flex justify-between items-center">
-        <h1 className="text-2xl font-bold text-gray-800">Welcome Candidate</h1>
+        <h1 className="text-2xl font-bold text-gray-800" hidden>AI Interview Practice</h1>
       </header>
 
       <main className="flex-grow flex items-center justify-center p-8">
@@ -58,7 +68,7 @@ const HomePage: React.FC = () => {
             <div className="text-center">
               <FaRobot className="text-4xl text-blue-600 mb-4 mx-auto" />
               <h3 className="text-xl font-semibold text-gray-800 mb-2">Your Exclusive AI Interviewer</h3>
-              <p className="text-gray-600">Our AI interviewr analyzes your resume and job description to generate relevant interview questions.</p>
+              <p className="text-gray-600">Our AI interviewer analyzes your resume and job description to generate relevant interview questions.</p>
             </div>
             <div className="text-center">
               <FaCheckCircle className="text-4xl text-green-500 mb-4 mx-auto" />

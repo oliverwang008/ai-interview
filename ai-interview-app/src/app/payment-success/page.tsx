@@ -3,6 +3,7 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { getUserByEmail, updateUser } from '@/lib/userData';
+import { analytics, logEvent } from '@/firebase';
 
 const PaymentSuccessContent: React.FC = () => {
     const [result, setResult] = useState('');
@@ -11,6 +12,9 @@ const PaymentSuccessContent: React.FC = () => {
     const sessionId = searchParams.get('session_id');
 
     useEffect(() => {
+        if (analytics) {
+            logEvent(analytics, 'payment_success');
+        }
         const processUserData = async () => {
             setIsProcessing(true);
             try {

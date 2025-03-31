@@ -4,6 +4,7 @@ import { getAuth, signInWithPopup, GoogleAuthProvider, sendSignInLinkToEmail, si
 import { getUserByEmail, createUser } from '@/lib/userData';
 import { useRouter } from 'next/navigation'; // Import useRouter
 import { useSearchParams } from 'next/navigation';
+import { analytics, logEvent } from '@/firebase';
 
 const LoginContent = () => {
   const [email, setEmail] = useState('');
@@ -61,6 +62,9 @@ const LoginContent = () => {
   }, [auth, promptShown, router]);
 
   const googleSignIn = async () => {
+    if (analytics) {
+      logEvent(analytics, 'google_signin');
+    }
     setIsGoogleLoading(true);
     const provider = new GoogleAuthProvider();
     if (auth) {
@@ -85,6 +89,9 @@ const LoginContent = () => {
   };
 
   const emailLinkLogin = async () => {
+    if (analytics) {
+      logEvent(analytics, 'email_signin');
+    }
     if (!isValidEmail(email)) {
       setErrorMsg('Please enter a valid email address');
       return;
@@ -93,7 +100,7 @@ const LoginContent = () => {
     const actionCodeSettings = {
       url: typeof window !== 'undefined' ? window.location.href : '',
       handleCodeInApp: true,
-      //linkDomain: 'test'
+      linkDomain: 'aioffer.me'
     };
 
     sendSignInLinkToEmail(auth, email, actionCodeSettings)
@@ -129,7 +136,7 @@ const LoginContent = () => {
         `}</style>
         </div>
     ) : (
-    <div className="bg-gradient-to-br from-blue-100 to-purple-100 flex items-center justify-center min-h-screen">
+    <div className="bg-gradient-to-br from-blue-100 to-purple-100 p-5 flex items-center justify-center min-h-screen">
     <div className="mt-[-10rem]">
         <div className="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
             <div className="flex justify-center mb-4">

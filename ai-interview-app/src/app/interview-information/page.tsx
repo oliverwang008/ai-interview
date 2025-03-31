@@ -10,6 +10,8 @@ import Select from 'react-select';
 import FileUploadButton from '@/components/FileUploadButton';
 import Loading from '@/components/Loading';
 import { fetchUserPremium } from '@/lib/userData';
+import { analytics, logEvent } from '@/firebase';
+import PrivacyPolicy from '@/components/PrivacyPolicy';
 
 interface IndustryOption {
     value: string;
@@ -53,9 +55,12 @@ const InterviewInformation: React.FC = () => {
     const router = useRouter();
     const [pdfDocuments, setPdfDocuments] = useState<PdfDocument[]>([]);
     const [fileLoading, setFileLoading] = useState(false);
+    const [agreePrivacy, setAgreePrivacy] = useState(false);
     const [companyError, setCompanyError] = useState('');
     const [resumeError, setResumeError] = useState('');
     const [questionError, setQuestionError] = useState('');
+    const [privacyError, setPrivacyError] = useState('');
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
 
     useEffect(() => {
         setIsClient(true);
@@ -82,12 +87,15 @@ const InterviewInformation: React.FC = () => {
     }, [user]);
 
     const handleSubmit = async () => {
+        if (analytics) {
+            logEvent(analytics, 'generate_interview');
+        }
         setLoading(true);
         let generatedQuestions = '';
         let industryValue = '';
         let resumeUrlValue = '';
         try {
-            if (!companyName || (pdfDocuments.length <= 0 && !jobDescription || questionNumber == "")) {
+            if (!companyName || ((pdfDocuments.length <= 0 && !jobDescription) || questionNumber == "" || !agreePrivacy)) {
                 if (!companyName) {
                     setCompanyError('Please provide company name');
                 }
@@ -96,6 +104,8 @@ const InterviewInformation: React.FC = () => {
                 }
                 if (questionNumber == "") {
                     setQuestionError('Please choose the number of questions for your interview');
+                } if (!agreePrivacy) {
+                    setPrivacyError('Please check the privacy policy to proceed');
                 }
                 return;
             } else {
@@ -126,6 +136,9 @@ const InterviewInformation: React.FC = () => {
     };
     
     const handleUpload = async (selectedFile : File) => {
+        if (analytics) {
+            logEvent(analytics, 'upload_resume');
+        }
         if (!selectedFile || !user) return;
         setFileLoading(true);
 
@@ -233,8 +246,16 @@ const InterviewInformation: React.FC = () => {
     }
 
     if (loading) {
-        return <Loading message="Generating Questions... this might take a minute or two" />;
+        return <Loading message="Generating Questions... this might take a minute or two, please do not refresh or close your browser" />;
     }
+
+    const handleCloseDialog = () => {
+        setIsDialogOpen(false);
+    };
+
+    const showPrivacyPolicy = async () => {
+        setIsDialogOpen(true);
+    };
 
     return (
         <div className="p-6 max-w-2xl mx-auto">
@@ -318,8 +339,39 @@ const InterviewInformation: React.FC = () => {
                 </select>
             </div>
             {questionError && (<p className="text-red-500">{questionError}</p>)}
-
+            <div className="flex items-center mb-4">
+                <input
+                type="checkbox"
+                id="agreePrivacy"
+                checked={agreePrivacy}
+                onChange={(e) => setAgreePrivacy(e.target.checked)}
+                className="mr-2"
+                />
+                <label htmlFor="agreePrivacy" className="text-sm text-gray-600">
+                I acknowledge that I have read and understood the <span
+                                                                    onClick={showPrivacyPolicy}
+                                                                    className="text-blue-600 hover:underline cursor-pointer"
+                                                                    role="button" // Add role="button" for accessibility
+                                                                    tabIndex={0} // Add tabIndex for keyboard navigation
+                                                                    >
+                                                                    Privacy Policy
+                                                                    </span>
+                </label>
+            </div>
+            {privacyError && (<p className="text-red-500">{privacyError}</p>)}
             {user && (
+                fileLoading ? (
+                    <div>
+                        <button
+                            onClick={handleSubmit}
+                            disabled
+                            className="w-full bg-gray-500 text-white font-bold py-2 px-4 rounded mt-5"
+                        >
+                            Generate Interview Questions
+                        </button>
+                    </div>
+
+                ) : (
                 <div>
                     <button
                         onClick={handleSubmit}
@@ -329,7 +381,25 @@ const InterviewInformation: React.FC = () => {
                         Generate Interview Questions
                     </button>
                 </div>
-            )} 
+                )
+
+                
+            )}
+            {isDialogOpen && (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
+                <div className="bg-white p-6 rounded-md shadow-lg w-[500px]">
+                    <div className="overflow-y-auto max-h-[80vh]">
+                    <PrivacyPolicy />
+                    <br/>
+                    <div className="flex justify-between items-center">
+                        <button onClick={handleCloseDialog} className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded mr-2">
+                            Close
+                        </button>
+                    </div>
+                    </div>
+                </div>
+                </div>
+            )}
         </div>
     );
 };
