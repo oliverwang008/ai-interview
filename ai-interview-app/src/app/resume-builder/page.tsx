@@ -1,55 +1,134 @@
-export default function Resume() {
+'use client'
+import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { analytics, auth, logEvent } from '@/firebase';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { getResumeContent, getResumeName } from '@/lib/resumeData';
+import Loading from '@/components/Loading';
+import { fetchUserPremium } from '@/lib/userData';
+import Link from 'next/link';
+
+
+
+const ResumeBuilder: React.FC = () => {
+    const router = useRouter();
+    const [resumeName, setResumeName] = useState('');
+    const [user, setUser] = useState<User | null>(null);
+    const [loading, setLoading] = useState(false);
+    const [userPremium, setUserPremium] = useState(false);
+    const [resumeError, setResumeError] = useState(false);
+    const [enhancedResume, setEnhancedResume] = useState('');
+
+    useEffect(() => {
+        if (auth) {
+        const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+            setUser(currentUser);
+        });
+        
+        return () => unsubscribe();
+        }
+    }, []);
+
+    useEffect(() => {
+        if (!user) return;
+        const fetchResume = async () => {
+            try {
+                setLoading(true);
+                setResumeName(await getResumeName(user.uid));
+            } catch (error) {
+                console.error('Error fetching QAs:', error);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchResume();
+    }, [user]);
+
+    useEffect(() => {
+        const setPremium = async () => {
+            if(user) {
+                setUserPremium(await fetchUserPremium(user.uid));
+            }
+        }
+        setPremium();
+       }, [user]);
+    
+
+    useEffect(() => {
+        if (resumeName == null) {
+            router.push('/interview-information');
+        }
+    }, [resumeName]);
+
+    if (loading || !user) {
+        return <Loading message="Loading..." />;
+    }
+
+    const anotherResume = () => {
+        if (analytics) {
+            logEvent(analytics, 'another_resume');
+          }
+        if (userPremium) {
+            router.push('/resume-information');
+        } else {
+            setResumeError(true);
+        }
+        
+    }
+
+    const showResume = async () => {
+        if(user) {
+            setEnhancedResume(await getResumeContent(user.uid));
+        }
+        
+    }
+
     return (
-      <div>
-        <h1>OLIVER WANG</h1>
-        <p>Australian Citizen</p>
-        <p>Contact Number: +61 408 732 133</p>
-        <p>Email: oliverwang008@gmail.com</p>
-        
-        <h2>SKILLS/QUALIFICATIONS</h2>
-        <ul>
-          <li>Programming Language – AvaloqScript, Java, JavaScript, SQL, Python, <del>InfoBasic</del></li>
-          <li>Certification – Agile Scrum Master (<del>2020</del> <mark>2021</mark>), Avaloq Certified Professional (2014)</li>
-        </ul>
-        
-        <h2>WORK EXPERIENCE</h2>
-        
-        <h3>RESOLVE SOFTWARE GROUP, Melbourne</h3>
-        <p><strong>Business Solution Consultant</strong> (Nov 2023 – Present)</p>
-        <ul>
-          <li>Worked as the <del>Leading</del> <mark>Lead</mark> business analyst for software implementation and system enhancement projects</li>
-          <li>Prepared documentation for business workflow and system solution design based on the business requirements</li>
-        </ul>
-        
-        <h3>SYNCORDIS CONSULTING, Melbourne, Sydney</h3>
-        <p><strong>Principal Consultant in Financial Technology</strong> (Jun 2019 – Sep 2023)</p>
-        <ul>
-          <li>Led the development team to design and implement Temenos system customizations according to the business requirements</li>
-          <li>Conducted agile project activities within the development team, facilitated sprint meetings, sprint reviews, and sprint planning with the project manager</li>
-          <li>Performed business requirement analysis and functional gap identification</li>
-          <li>Prepared solution design documents such as functional specification documents (FSD) and technical specification documents (TSD)</li>
-          <li>Conducted system testing and end-user training</li>
-        </ul>
-        
-        <h3>SYNPULSE CONSULTING, Sydney, Singapore, Hong Kong</h3>
-        <p><strong>Senior Consultant for Avaloq Implementation Projects</strong> (Jun 2014 – May 2019)</p>
-        <ul>
-          <li>Worked as the lead Avaloq functional developer for multiple wealth management system implementation projects</li>
-          <li>Served as the lead system analyst in various types of Avaloq projects such as system migration, release upgrade, and financial product rollout</li>
-          <li>Prepared documentation on business requirements for Avaloq system enhancements</li>
-          <li>Conducted workshops with business users to define target business operations</li>
-          <li>Collaborated with the project manager on project activity planning and progress tracking</li>
-          <li>Conducted end-user training and facilitated user acceptance testing</li>
-        </ul>
-        
-        <h2>EDUCATION</h2>
-        <h3>SINGAPORE MANAGEMENT UNIVERSITY</h3>
-        <p><strong>Bachelor of Science in Information Systems Management</strong></p>
-        <p>Second major in Advanced Business Technology</p>
-        <ul>
-          <li>GPA: 3.45 out of 4.0</li>
-          <li>Recipient of Tanoto Foundation Scholarship</li>
-        </ul>
-      </div>
+        <div className=" bg-gray-50 " style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', justifyContent: 'flex-start', height: '80vh'}}>
+            <p className="p-5 text-xl font-semibold mb-6 text-gray-800 mt-30 mb-10" style={{ fontSize: '1.5rem' }}>Your Resume for {resumeName} is Generated</p>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                <div dangerouslySetInnerHTML={{ __html: enhancedResume }} />
+            </div>
+            
+            <button
+                onClick={showResume}
+                className="w-60 mt-3 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+            >
+                Show Resume
+            </button>
+            {resumeError ?
+                (
+                    <button
+                        onClick={anotherResume}
+                        className="w-60 mt-10 bg-gray-500 text-white font-bold py-2 px-4 rounded"
+                    >
+                        Generate Another Resume
+                    </button>
+                ) : (
+                    <button
+                        onClick={anotherResume}
+                        className="w-60 mt-10 bg-indigo-500 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded"
+                    >
+                        Generate Another Resume
+                    </button>
+                )
+            }
+            
+            {resumeError ? 
+                (
+                <p className="p-5 text-gray-700 mt-4">
+                    Ready for more interview practice?{' '}
+                    <Link href="/pricing" className="text-blue-600 hover:underline">
+                      Unlock Premium
+                    </Link>{' '}
+                    and practice as much as you need!
+                </p>
+                ):(
+                null
+                )
+            }
+        </div>
     );
-  }
+};
+
+export default ResumeBuilder;

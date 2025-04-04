@@ -97,3 +97,61 @@ export async function generateInterviewQuestions(resumeUrl, companyName, industr
     throw error;
   }
 }
+
+/**
+ * Generates interview questions based on a given resume (PDF URL).
+ * @param {string} resumeUrl - The URL of the resume PDF.
+ * @param {string} companyName
+ * @param {string | null} industry
+ * @param {string} jobDescription
+ * @returns {Promise<string>} - A list of generated interview questions.
+ */
+export async function reformatResume(resumeUrl, companyName, industry, jobDescription) {
+  const apiKey = process.env.NEXT_PUBLIC_OPENAI_API_KEY; // Securely store your API key
+  const apiUrl = 'https://api.openai.com/v1/chat/completions'; // Or other endpoint
+
+  if (!apiKey) {
+    throw new Error('OPENAI_API_KEY is not set in environment variables.');
+  }
+
+  try {
+    let pdfText = 'NA';
+    if (resumeUrl !== '') {
+      pdfText = await extractTextFromPDF(resumeUrl);
+      console.log('resume extracted');
+    }
+    if (!pdfText) {
+      return ["Could not extract text from the provided URL."];
+    }
+    const response = await fetch(apiUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: "gpt-4o",
+        messages: [
+          {role: `system`, content: `You are a professional resume writer and HTML/CSS designer.`},
+          {role: `user`, content: `Please generate an HTML resume with an advanced layout, enhancing the content. Format it in styled HTML ready to export to PDF.
+                                   ***Response Format*** Please only include the html content in your response, start the response with <!DOCTYPE html> and end the response with </html>\n
+                                   - resume content: \n${pdfText}\n
+                                   `},                 
+        ],
+        temperature: 0.5,
+        //max_tokens: 150,
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`OpenAI API request failed: ${response.status} ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    console.log(data);
+    return data['choices'][0]['message']['content'];
+  } catch (error) {
+    console.error('Error calling OpenAI API:', error);
+    throw error;
+  }
+}
