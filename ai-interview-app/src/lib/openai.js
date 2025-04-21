@@ -132,13 +132,35 @@ export async function reformatResume(resumeUrl, companyName, industry, jobDescri
       body: JSON.stringify({
         model: "gpt-4o",
         messages: [
-          {role: `system`, content: `You are a professional resume writer and HTML/CSS designer.`},
-          {role: `user`, content: `Please generate an HTML resume with an advanced layout, enhancing the content. Format it in styled HTML ready to export to PDF.
-                                   ***Response Format*** Please only include the html content in your response, start the response with <!DOCTYPE html> and end the response with </html>\n
-                                   - resume content: \n${pdfText}\n
-                                   `},                 
+          {
+            role: `system`,
+            content: `You are a professional resume writer and HTML/CSS designer specializing in creating optimized resumes tailored to specific job descriptions. Your goal is to generate well-structured HTML for a resume that can be easily exported to PDF with excellent readability and layout.`,
+          },
+          {
+            role: `user`,
+            content: `Please generate a styled HTML resume that is highly tailored to the following job description, enhancing the provided resume content to align with the requirements and keywords. The layout should be advanced yet professional, suitable for PDF export.\n
+                      
+                      ***Formatting and Styling***\n
+                      - Use only black font color and a white background.\n
+                      - Do not include any margins in the HTML structure itself.\n
+                      
+                      ***Content Enhancement***\n
+                      - Analyze the "job description" and identify key skills, responsibilities, and qualifications.\n
+                      - Review the "resume content" and rephrase or emphasize existing information to better match the job description.\n
+                      - If relevant, suggest adding or reordering sections to highlight the most pertinent qualifications for this specific role.\n
+                      - Ensure action verbs are used effectively to describe accomplishments.\n
+                      
+                      ***Response Format***\n
+                      - Only include the complete HTML content in your response.\n
+                      - Start the response with \`<!DOCTYPE html>\` and end the response with \`</html>\`.\n
+                      ***Industry:*** ${industry}\n
+                      ***Job Description:***\n
+                      ${jobDescription}\n
+                      ***Resume Content:***\n
+                      ${pdfText}`,
+          },                
         ],
-        temperature: 0.5,
+        temperature: 0.3,
         //max_tokens: 150,
       }),
     });

@@ -77,7 +77,7 @@ const InterviewReady: React.FC = () => {
 
     return (
         <div className=" bg-gray-50 " style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', justifyContent: 'flex-start', height: '80vh'}}>
-            <p className="p-5 text-xl font-semibold mb-6 text-gray-800 mt-30" style={{ fontSize: '1.5rem' }}>Welcome to {companyName}</p>
+            <p className="p-5 text-xl font-semibold mb-6 text-gray-800 mt-30" style={{ fontSize: '1.5rem' }}>Welcome to {companyName} Office</p>
             <p className="p-5 text-xl font-semibold mb-6 text-gray-500 mt-2" style={{ fontSize: '1.5rem', textAlign: 'center', marginLeft: '20px', marginRight: '20px'}}>Your AI interviewer is now ready to meet you :)</p>
             <button
                 onClick={() => { router.push('/interview-questions') }}

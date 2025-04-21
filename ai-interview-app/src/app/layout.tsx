@@ -73,7 +73,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <meta name="app-version" content="0.0.0" />
       </head>
       <body className="bg-gray-100">
-        <nav className="bg-black p-4 text-white">
+        <nav className="bg-black p-3 text-white">
           <div className="container mx-auto flex justify-between items-center">
             <Link href="/">
               <div className="flex items-center">

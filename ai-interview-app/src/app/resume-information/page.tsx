@@ -9,7 +9,6 @@ import { useRouter } from 'next/navigation';
 import Select from 'react-select';
 import FileUploadButton from '@/components/FileUploadButton';
 import Loading from '@/components/Loading';
-import { fetchUserPremium } from '@/lib/userData';
 import { analytics, logEvent } from '@/firebase';
 import PrivacyPolicy from '@/components/PrivacyPolicy';
 
@@ -49,7 +48,6 @@ const ResumeInformation: React.FC = () => {
     const [jobDescription, setJobDescription] = useState('');
     const [loading, setLoading] = useState(false);
     const [user, setUser] = useState<User | null>(null);
-    const [userPremium, setUserPremium] = useState(false);
     const [resumeUrl, setResumeUrl] = useState<string | null>(null);
     const router = useRouter();
     const [pdfDocuments, setPdfDocuments] = useState<PdfDocument[]>([]);
@@ -74,15 +72,6 @@ const ResumeInformation: React.FC = () => {
         return () => unsubscribe();
         }
     }, []);
-
-    useEffect(() => {
-        const setPremium = async () => {
-            if(user) {
-                setUserPremium(await fetchUserPremium(user.uid));
-            }
-        }
-        setPremium();
-    }, [user]);
 
     const handleSubmit = async () => {
         if (analytics) {
@@ -347,7 +336,7 @@ const ResumeInformation: React.FC = () => {
                         disabled = {fileLoading}
                         className="w-full bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded mt-5"
                     >
-                        Generate Interview Questions
+                        Generate Enhanced Resume
                     </button>
                 </div>
                 )

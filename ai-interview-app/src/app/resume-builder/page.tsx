@@ -1,23 +1,20 @@
 'use client'
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { analytics, auth, logEvent } from '@/firebase';
+import { auth } from '@/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { getResumeContent, getResumeName } from '@/lib/resumeData';
 import Loading from '@/components/Loading';
-import { fetchUserPremium } from '@/lib/userData';
-import Link from 'next/link';
 
 
-
-const ResumeBuilder: React.FC = () => {
+const DownloadableResume: React.FC = () => {
     const router = useRouter();
     const [resumeName, setResumeName] = useState('');
     const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(false);
-    const [userPremium, setUserPremium] = useState(false);
-    const [resumeError, setResumeError] = useState(false);
     const [enhancedResume, setEnhancedResume] = useState('');
+    const resumeRef = useRef<HTMLDivElement>(null);
+    const [isOpen, setIsOpen] = useState(false);
 
     useEffect(() => {
         if (auth) {
@@ -43,15 +40,6 @@ const ResumeBuilder: React.FC = () => {
         };
         fetchResume();
     }, [user]);
-
-    useEffect(() => {
-        const setPremium = async () => {
-            if(user) {
-                setUserPremium(await fetchUserPremium(user.uid));
-            }
-        }
-        setPremium();
-       }, [user]);
     
 
     useEffect(() => {
@@ -64,31 +52,60 @@ const ResumeBuilder: React.FC = () => {
         return <Loading message="Loading..." />;
     }
 
-    const anotherResume = () => {
-        if (analytics) {
-            logEvent(analytics, 'another_resume');
-          }
-        if (userPremium) {
-            router.push('/resume-information');
-        } else {
-            setResumeError(true);
-        }
-        
-    }
-
     const showResume = async () => {
         if(user) {
-            setEnhancedResume(await getResumeContent(user.uid));
+            const htmlContent = await getResumeContent(user.uid);
+            const startIndex = 7
+            const endIndex = htmlContent.length - 3;
+            setEnhancedResume(htmlContent.slice(startIndex,endIndex));
+            openDialog();
         }
-        
     }
+      
+  const handleDownload = async () => {
+        let html = '';
+        if(user) {
+            const htmlContent = await getResumeContent(user.uid);
+            const startIndex = 7
+            const endIndex = htmlContent.length - 3;
+            html = htmlContent.slice(startIndex,endIndex);
+        }
+
+        const res = await fetch('http://localhost:8080/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ html }),
+        });
+
+        if (!res.ok) {
+        alert('Failed to generate PDF');
+        return;
+        }
+
+        const blob = await res.blob();
+        const url = window.URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'resume-aiofferme.pdf';
+        a.click();
+        window.URL.revokeObjectURL(url);
+    };
+
+    const openDialog = () => {
+        setIsOpen(true);
+      };
+    
+      const closeDialog = () => {
+        setIsOpen(false);
+      };
 
     return (
-        <div className=" bg-gray-50 " style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', justifyContent: 'flex-start', height: '80vh'}}>
+        <div className="bg-gradient-to-br from-blue-100 to-purple-100 p-5 min-h-screen">
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', justifyContent: 'flex-start' }}>
             <p className="p-5 text-xl font-semibold mb-6 text-gray-800 mt-30 mb-10" style={{ fontSize: '1.5rem' }}>Your Resume for {resumeName} is Generated</p>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                <div dangerouslySetInnerHTML={{ __html: enhancedResume }} />
-            </div>
             
             <button
                 onClick={showResume}
@@ -96,39 +113,39 @@ const ResumeBuilder: React.FC = () => {
             >
                 Show Resume
             </button>
-            {resumeError ?
-                (
-                    <button
-                        onClick={anotherResume}
-                        className="w-60 mt-10 bg-gray-500 text-white font-bold py-2 px-4 rounded"
-                    >
-                        Generate Another Resume
-                    </button>
-                ) : (
-                    <button
-                        onClick={anotherResume}
-                        className="w-60 mt-10 bg-indigo-500 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded"
-                    >
-                        Generate Another Resume
-                    </button>
-                )
-            }
+            <button
+                onClick={handleDownload}
+                className="w-60 mt-3 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+            >
+                Download Resume
+            </button>
             
-            {resumeError ? 
-                (
-                <p className="p-5 text-gray-700 mt-4">
-                    Ready for more interview practice?{' '}
-                    <Link href="/pricing" className="text-blue-600 hover:underline">
-                      Unlock Premium
-                    </Link>{' '}
-                    and practice as much as you need!
-                </p>
-                ):(
-                null
-                )
-            }
+        </div>
+        {isOpen && (
+            <div className="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 flex justify-center items-center">
+                <div className="bg-white rounded-md h-4/5 overflow-auto" style={{ padding: '2cm' }}>
+                    <div className="absolute top-2 left-2">
+                        <button
+                            onClick={handleDownload}
+                            className="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded"
+                        >
+                            Download
+                        </button>
+                    </div>
+                    <div className="absolute top-2 right-2">
+                        <button
+                            onClick={closeDialog}
+                            className="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded"
+                        >
+                            Close
+                        </button>
+                    </div>
+                    <div ref={resumeRef} style={{ width: '21cm', height: '29.7cm' }} dangerouslySetInnerHTML={{ __html: enhancedResume }} />
+                </div>
+            </div>
+        )}
         </div>
     );
 };
 
-export default ResumeBuilder;
+export default DownloadableResume;
