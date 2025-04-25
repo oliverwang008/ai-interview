@@ -71,7 +71,7 @@ const DownloadableResume: React.FC = () => {
             html = htmlContent.slice(startIndex,endIndex);
         }
 
-        const res = await fetch('http://localhost:8080/', {
+        const res = await fetch('/api/generate-pdf', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
