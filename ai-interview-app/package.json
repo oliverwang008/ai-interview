@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "postbuild": "next-sitemap"
   },
   "dependencies": {
     "@google-cloud/text-to-speech": "^5.8.1",
@@ -21,6 +22,7 @@
     "html2pdf.js": "^0.10.3",
     "jspdf": "^3.0.1",
     "next": "^15.2.4",
+    "next-sitemap": "^4.2.3",
     "openai": "^4.87.3",
     "pdf-parse": "^1.1.1",
     "pdfjs-dist": "^4.10.38",
