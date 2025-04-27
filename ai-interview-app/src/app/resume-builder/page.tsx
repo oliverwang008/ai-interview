@@ -5,6 +5,8 @@ import { auth } from '@/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { getResumeContent, getResumeName } from '@/lib/resumeData';
 import Loading from '@/components/Loading';
+import html2canvas from 'html2canvas';
+import { jsPDF } from 'jspdf';
 
 
 const DownloadableResume: React.FC = () => {
@@ -94,6 +96,37 @@ const DownloadableResume: React.FC = () => {
         window.URL.revokeObjectURL(url);
     };
 
+    const downloadPdf = async () => {
+        let html = '';
+        if(user) {
+            const htmlContent = await getResumeContent(user.uid);
+            const startIndex = 7
+            const endIndex = htmlContent.length - 3;
+            html = htmlContent.slice(startIndex,endIndex);
+        }
+        const element: HTMLDivElement = document.createElement('div');
+        element.innerHTML = html;
+        document.body.appendChild(element); // Append to the DOM to render styles
+    
+        try {
+          const canvas: HTMLCanvasElement = await html2canvas(element, {
+            scale: window.devicePixelRatio, // Increase resolution for better quality
+          });
+          const imgData: string = canvas.toDataURL('image/png');
+          const pdf: jsPDF = new jsPDF('p', 'mm', 'a4');
+          const imgWidth: number = pdf.internal.pageSize.getWidth();
+          const imgHeight: number = (canvas.height * imgWidth) / canvas.width;
+          pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+          pdf.save('downloaded.pdf');
+        } catch (error) {
+          console.error('Error converting HTML to canvas:', error);
+        } finally {
+          if (document.body.contains(element)) { // Check if element is still in the DOM
+            document.body.removeChild(element); // Clean up the temporary element
+          }
+        }
+    };
+
     const openDialog = () => {
         setIsOpen(true);
       };
@@ -126,12 +159,13 @@ const DownloadableResume: React.FC = () => {
                 <div className="bg-white rounded-md h-4/5 overflow-auto" style={{ padding: '2cm' }}>
                     <div className="absolute top-2 left-2">
                         <button
-                            onClick={handleDownload}
+                            onClick={downloadPdf}
                             className="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded"
                         >
                             Download
                         </button>
                     </div>
+                    
                     <div className="absolute top-2 right-2">
                         <button
                             onClick={closeDialog}
