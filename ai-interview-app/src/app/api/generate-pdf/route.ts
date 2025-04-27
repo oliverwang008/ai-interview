@@ -3,6 +3,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import puppeteer from 'puppeteer-core';
 import chromium from '@sparticuz/chromium';
+import fs from 'fs/promises';
 
 export const runtime = 'nodejs';
 
@@ -14,11 +15,21 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Missing or invalid HTML content' }, { status: 400 });
     }
 
+    const executablePath = await chromium.executablePath();
+    console.log('Chromium executable path:', executablePath);
+
+    try {
+      await fs.chmod(executablePath, '755'); // Grant read, write, and execute permissions
+      console.log('Permissions set on Chromium executable.');
+    } catch (chmodErr) {
+      console.error('Error setting permissions:', chmodErr);
+    }
+
     const browser = await puppeteer.launch({
-      headless: chromium.headless, // Use the headless setting from chromium
-      args: chromium.args, // Use the recommended args for serverless
+      headless: chromium.headless,
+      args: chromium.args,
       defaultViewport: chromium.defaultViewport,
-      executablePath: await chromium.executablePath(), // Path to the browser executable
+      executablePath: executablePath,
     });
 
     const page = await browser.newPage();

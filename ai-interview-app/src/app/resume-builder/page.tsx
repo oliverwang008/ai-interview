@@ -72,16 +72,16 @@ const DownloadableResume: React.FC = () => {
         }
 
         const res = await fetch('/api/generate-pdf', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ html }),
+            body: JSON.stringify({ html }),
         });
 
         if (!res.ok) {
-        alert('Failed to generate PDF');
-        return;
+            alert('Failed to generate PDF');
+            return;
         }
 
         const blob = await res.blob();
