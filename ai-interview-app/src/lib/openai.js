@@ -38,7 +38,7 @@ export async function extractTextFromPDF(pdfUrl) {
  * @returns {Promise<string>} - A list of generated interview questions.
  */
 export async function generateInterviewQuestions(resumeUrl, companyName, industry, jobDescription, questionNumber) {
-  const apiKey = process.env.NEXT_PUBLIC_OPENAI_API_KEY; // Securely store your API key
+  const apiKey = process.env.OPENAI_API_KEY; // Securely store your API key
   const apiUrl = 'https://api.openai.com/v1/chat/completions'; // Or other endpoint
 
   if (!apiKey) {
@@ -107,7 +107,7 @@ export async function generateInterviewQuestions(resumeUrl, companyName, industr
  * @returns {Promise<string>} - A list of generated interview questions.
  */
 export async function reformatResume(resumeUrl, companyName, industry, jobDescription) {
-  const apiKey = process.env.NEXT_PUBLIC_OPENAI_API_KEY; // Securely store your API key
+  const apiKey = process.env.OPENAI_API_KEY; // Securely store your API key
   const apiUrl = 'https://api.openai.com/v1/chat/completions'; // Or other endpoint
 
   if (!apiKey) {
