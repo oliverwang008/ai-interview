@@ -38,7 +38,7 @@ async function extractTextFromPDF(pdfUrl: string): Promise<string> {
     }
 
     return extractedText;
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error extracting text from PDF:', error);
     return '';
   }
@@ -99,9 +99,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> { // Changed
                       ***Response Format***\n
                       - Only include the complete HTML content in your response.\n
                       - Start the response with \`<!DOCTYPE html>\` and end the response with \`</html>\`.\n
-                      ***Industry:*** ${industry}\n
+                      ***Industry:*** ${industry !== '' ? industry : 'N/A'}\n
+                      ***Company:*** ${companyName !== '' ? companyName : 'N/A'}\n
                       ***Job Description:***\n
-                      ${jobDescription}\n
+                      ${jobDescription !== '' ? jobDescription : 'N/A'}\n
                       ***Resume Content:***\n
                       ${pdfText}`,
         },
@@ -114,10 +115,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> { // Changed
     console.log(result);// Get the string
 
     return NextResponse.json(result, { status: 200 }); // Return the string in a JSON response
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error calling OpenAI API:', error);
     return NextResponse.json(
-      { error: 'Failed to reformat resume', details: error.message || error },
+      { error: 'Failed to reformat resume', details: error },
       { status: 500 }
     );
   }

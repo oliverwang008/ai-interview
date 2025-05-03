@@ -39,7 +39,7 @@ async function extractTextFromPDF(pdfUrl: string): Promise<string> {
     }
 
     return extractedText;
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error extracting text from PDF:', error);
     return '';
   }
@@ -119,10 +119,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     const result = data.choices[0]?.message?.content; // Add null/undefined check
 
     return NextResponse.json(result || { error: "No content from OpenAI" }, { status: 200 });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error calling OpenAI API:', error);
     return NextResponse.json(
-      { error: 'Failed to generate interview questions', details: error.message || error },
+      { error: 'Failed to generate interview questions', details: error },
       { status: 500 }
     );
   }

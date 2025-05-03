@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { collection, addDoc, setDoc, doc, getFirestore, getDocs, where, query, updateDoc } from 'firebase/firestore';
 import { getAuth, onAuthStateChanged, User } from 'firebase/auth';
 import { deleteObject, getDownloadURL, getStorage, listAll, ref, uploadBytesResumable } from 'firebase/storage';
-import { reformatResume } from '@/lib/openai'; // Adjust path
+//import { reformatResume } from '@/lib/openai'; // Adjust path
 import { useRouter } from 'next/navigation';
 import Select from 'react-select';
 import FileUploadButton from '@/components/FileUploadButton';
@@ -106,7 +106,7 @@ const ResumeInformation: React.FC = () => {
                 throw new Error("Unexpected response type. Expected a string.");
             }
         
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error('Error fetching reformatted resume:', error);
             throw error; // Re-throw the error to be handled by the caller
         }
