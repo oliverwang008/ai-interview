@@ -73,6 +73,45 @@ const ResumeInformation: React.FC = () => {
         }
     }, []);
 
+    async function getReformattedResume(
+        resumeUrl: string,
+        companyName: string,
+        industry: string,
+        jobDescription: string
+    ): Promise<string> {
+        try {
+            const response = await fetch('/api/your-api-route', { // Use the correct API route path
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    resumeUrl,
+                    companyName,
+                    industry,
+                    jobDescription,
+                }),
+            });
+        
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+        
+            const data = await response.json(); // Parse the JSON response
+        
+            if (typeof data === 'string') {
+                return data; // Return the string
+            }
+            else{
+                throw new Error("Unexpected response type. Expected a string.");
+            }
+        
+        } catch (error: any) {
+            console.error('Error fetching reformatted resume:', error);
+            throw error; // Re-throw the error to be handled by the caller
+        }
+    }
+
     const handleSubmit = async () => {
         if (analytics) {
             logEvent(analytics, 'generate_interview');
@@ -100,7 +139,8 @@ const ResumeInformation: React.FC = () => {
                 if (resumeUrl) {
                     resumeUrlValue = resumeUrl;
                 }
-                generatedResume = await reformatResume(resumeUrlValue, companyName, industryValue, jobDescription);
+                generatedResume = await getReformattedResume(resumeUrlValue, companyName, industryValue, jobDescription);
+
             }
             if (user && (resumeUrl || jobDescription)) {
                 await setDoc(doc(db, "resume", user.uid), {

@@ -86,6 +86,47 @@ const InterviewInformation: React.FC = () => {
         setPremium();
     }, [user]);
 
+    async function getInterviewQuestions(
+        resumeUrl: string,
+        companyName: string,
+        industry: string,
+        jobDescription: string,
+        questionNumber: string
+    ): Promise<string> {
+        try {
+            const response = await fetch('/api/generate-interview', { // Use the correct API route path
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    resumeUrl,
+                    companyName,
+                    industry,
+                    jobDescription,
+                    questionNumber,
+                }),
+            });
+        
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+        
+            const data = await response.json(); // Parse the JSON response
+        
+            if (typeof data === 'string') {
+                return data; // Return the string
+            }
+            else{
+                throw new Error("Unexpected response type. Expected a string.");
+            }
+        
+        } catch (error: any) {
+            console.error('Error generating interview questions:', error);
+            throw error; // Re-throw the error to be handled by the caller
+        }
+    }
+
     const handleSubmit = async () => {
         if (analytics) {
             logEvent(analytics, 'generate_interview');
@@ -115,7 +156,7 @@ const InterviewInformation: React.FC = () => {
                 if (resumeUrl) {
                     resumeUrlValue = resumeUrl;
                 }
-                generatedQuestions = await generateInterviewQuestions(resumeUrlValue, companyName, industryValue, jobDescription, questionNumber);
+                generatedQuestions = await getInterviewQuestions(resumeUrlValue, companyName, industryValue, jobDescription, questionNumber);
             }
             if (user && (resumeUrl || jobDescription)) {
                 await setDoc(doc(db, "questions", user.uid), {
