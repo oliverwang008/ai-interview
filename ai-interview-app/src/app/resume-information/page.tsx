@@ -4,13 +4,13 @@ import React, { useState, useEffect } from 'react';
 import { collection, addDoc, setDoc, doc, getFirestore, getDocs, where, query, updateDoc } from 'firebase/firestore';
 import { getAuth, onAuthStateChanged, User } from 'firebase/auth';
 import { deleteObject, getDownloadURL, getStorage, listAll, ref, uploadBytesResumable } from 'firebase/storage';
-//import { reformatResume } from '@/lib/openai'; // Adjust path
 import { useRouter } from 'next/navigation';
 import Select from 'react-select';
 import FileUploadButton from '@/components/FileUploadButton';
 import Loading from '@/components/Loading';
 import { analytics, logEvent } from '@/firebase';
 import PrivacyPolicy from '@/components/PrivacyPolicy';
+import { extractTextFromPDF } from '@/lib/pdfToText';
 
 interface IndustryOption {
     value: string;
@@ -74,19 +74,19 @@ const ResumeInformation: React.FC = () => {
     }, []);
 
     async function getReformattedResume(
-        resumeUrl: string,
+        resumeContent: string,
         companyName: string,
         industry: string,
         jobDescription: string
     ): Promise<string> {
         try {
-            const response = await fetch('/api/your-api-route', { // Use the correct API route path
+            const response = await fetch('/api/generate-resume', { // Use the correct API route path
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
-                    resumeUrl,
+                    resumeContent,
                     companyName,
                     industry,
                     jobDescription,
@@ -119,7 +119,7 @@ const ResumeInformation: React.FC = () => {
         setLoading(true);
         let generatedResume = '';
         let industryValue = '';
-        let resumeUrlValue = '';
+        let resumeContentValue = '';
         try {
             if (!companyName || ((pdfDocuments.length <= 0 && !jobDescription) || !agreePrivacy)) {
                 if (!companyName) {
@@ -137,9 +137,9 @@ const ResumeInformation: React.FC = () => {
                     industryValue = selectedIndustry.value;
                 }
                 if (resumeUrl) {
-                    resumeUrlValue = resumeUrl;
+                    resumeContentValue = resumeContentValue = await extractTextFromPDF(resumeUrl);;
                 }
-                generatedResume = await getReformattedResume(resumeUrlValue, companyName, industryValue, jobDescription);
+                generatedResume = await getReformattedResume(resumeContentValue, companyName, industryValue, jobDescription);
 
             }
             if (user && (resumeUrl || jobDescription)) {

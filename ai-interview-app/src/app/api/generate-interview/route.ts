@@ -1,9 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist';
 import OpenAI from 'openai';
-
-// Configure PDF.js worker (Important for server-side)
-GlobalWorkerOptions.workerSrc = '/pdf.worker.mjs'; // Or the correct path.  Copy pdf.worker.mjs to /public
 
 // Initialize OpenAI (Move this outside the handler for efficiency)
 const openai = new OpenAI({
@@ -11,43 +7,8 @@ const openai = new OpenAI({
 });
 
 /**
- * Fetches and extracts text from a given PDF URL.
- * @param pdfUrl - The URL of the PDF file.
- * @returns Extracted text content.
- */
-async function extractTextFromPDF(pdfUrl: string): Promise<string> {
-  try {
-    const response = await fetch(pdfUrl);
-    if (!response.ok) {
-      throw new Error(`Failed to fetch PDF: ${response.status} ${response.statusText}`);
-    }
-    const pdfData = await response.arrayBuffer();
-
-    // Use a standard Promise constructor instead of Promise.withResolvers
-    const pdf = await getDocument({ data: pdfData }).promise;
-    let extractedText = '';
-
-    for (let i = 1; i <= pdf.numPages; i++) {
-      const page = await pdf.getPage(i);
-      const textContent = await page.getTextContent();
-      for (const item of textContent.items) {
-        if ('str' in item) {
-          extractedText += item.str + ' ';
-        }
-      }
-      extractedText += '\n';
-    }
-
-    return extractedText;
-  } catch (error: unknown) {
-    console.error('Error extracting text from PDF:', error);
-    return '';
-  }
-}
-
-/**
  * Generates interview questions based on a given resume (PDF URL).
- * @param resumeUrl - The URL of the resume PDF.
+ * @param resumeContent - The URL of the resume PDF.
  * @param companyName
  * @param industry
  * @param jobDescription
@@ -56,26 +17,13 @@ async function extractTextFromPDF(pdfUrl: string): Promise<string> {
  */
 export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
-    const { resumeUrl, companyName, industry, jobDescription, questionNumber } =
+    const { resumeContent, companyName, industry, jobDescription, questionNumber } =
       await req.json();
 
     if (!process.env.OPENAI_API_KEY) {
       return NextResponse.json(
         { error: 'OPENAI_API_KEY is not set in environment variables.' },
         { status: 500 }
-      );
-    }
-
-    console.log(process.env.OPENAI_API_KEY);
-
-    let pdfText = 'NA';
-    if (resumeUrl !== '') {
-      pdfText = await extractTextFromPDF(resumeUrl);
-    }
-    if (!pdfText) {
-      return NextResponse.json(
-        { error: 'Could not extract text from the provided URL.' },
-        { status: 400 }
       );
     }
 
@@ -104,7 +52,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
                                   - Job Description: ${
                                     jobDescription !== '' ? jobDescription : 'N/A'
                                   }\n
-                                  - resume content: \n${pdfText}\n
+                                  - resume content: \n${resumeContent}\n
                                 7. **Behavioral Questions:** Include behavioral questions that start with "Tell me about a time..." or "Describe a situation where..." to assess the candidate's problem-solving and interpersonal skills.\n\n
                                 8. **Technical Questions:** If applicable based on the resume and job description, include some relevant technical questions.\n\n
                                 9. **Realistic Answers:** Sample answers should be thorough, specific, and demonstrate a strong understanding of the subject matter.\n\n

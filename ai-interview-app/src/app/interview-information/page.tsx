@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { collection, addDoc, setDoc, doc, getFirestore, getDocs, where, query, updateDoc } from 'firebase/firestore';
 import { getAuth, onAuthStateChanged, User } from 'firebase/auth';
 import { deleteObject, getDownloadURL, getStorage, listAll, ref, uploadBytesResumable } from 'firebase/storage';
-//import { generateInterviewQuestions } from '@/lib/openai'; // Adjust path
+import { extractTextFromPDF } from '@/lib/pdfToText'; // Adjust path
 import { useRouter } from 'next/navigation';
 import Select from 'react-select';
 import FileUploadButton from '@/components/FileUploadButton';
@@ -88,20 +88,20 @@ const InterviewInformation: React.FC = () => {
 
 
     async function getInterviewQuestions(
-        resumeUrl: string,
+        resumeContent: string,
         companyName: string,
         industry: string,
         jobDescription: string,
         questionNumber: string
     ): Promise<string> {
         try {
-            const response = await fetch('/api/generate-interview', { // Use the correct API route path
+            const response = await fetch('/api/generate-interview', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
-                    resumeUrl,
+                    resumeContent,
                     companyName,
                     industry,
                     jobDescription,
@@ -135,7 +135,7 @@ const InterviewInformation: React.FC = () => {
         setLoading(true);
         let generatedQuestions = '';
         let industryValue = '';
-        let resumeUrlValue = '';
+        let resumeContentValue = '';
         try {
             if (!companyName || ((pdfDocuments.length <= 0 && !jobDescription) || questionNumber == "" || !agreePrivacy)) {
                 if (!companyName) {
@@ -155,9 +155,9 @@ const InterviewInformation: React.FC = () => {
                     industryValue = selectedIndustry.value;
                 }
                 if (resumeUrl) {
-                    resumeUrlValue = resumeUrl;
+                    resumeContentValue = await extractTextFromPDF(resumeUrl);
                 }
-                generatedQuestions = await getInterviewQuestions(resumeUrlValue, companyName, industryValue, jobDescription, questionNumber);
+                generatedQuestions = await getInterviewQuestions(resumeContentValue, companyName, industryValue, jobDescription, questionNumber);
             }
             if (user && (resumeUrl || jobDescription)) {
                 await setDoc(doc(db, "questions", user.uid), {

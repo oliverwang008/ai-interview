@@ -1,9 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist';
 import OpenAI from 'openai';
-
-// Configure PDF.js worker (Important for server-side)
-GlobalWorkerOptions.workerSrc = '/pdf.worker.mjs'; // Or the correct path.  Copy pdf.worker.mjs to /public
 
 // Initialize OpenAI (Move this outside the handler for efficiency)
 const openai = new OpenAI({
@@ -11,42 +7,8 @@ const openai = new OpenAI({
 });
 
 /**
- * Fetches and extracts text from a given PDF URL.
- * @param pdfUrl - The URL of the PDF file.
- * @returns Extracted text content.
- */
-async function extractTextFromPDF(pdfUrl: string): Promise<string> {
-  try {
-    const response = await fetch(pdfUrl);
-    if (!response.ok) {
-      throw new Error(`Failed to fetch PDF: ${response.status} ${response.statusText}`);
-    }
-    const pdfData = await response.arrayBuffer();
-
-    const pdf = await getDocument({ data: pdfData }).promise;
-    let extractedText = '';
-
-    for (let i = 1; i <= pdf.numPages; i++) {
-      const page = await pdf.getPage(i);
-      const textContent = await page.getTextContent();
-      for (const item of textContent.items) {
-        if ('str' in item) {
-          extractedText += item.str + ' ';
-        }
-      }
-      extractedText += '\n';
-    }
-
-    return extractedText;
-  } catch (error: unknown) {
-    console.error('Error extracting text from PDF:', error);
-    return '';
-  }
-}
-
-/**
- * Reformats a resume based on a given resume (PDF URL).
- * @param resumeUrl - The URL of the resume PDF.
+ * Reformats a resume based on a given resume (PDF Content).
+ * @param resumeContent - The Content of the resume PDF.
  * @param companyName
  * @param industry
  * @param jobDescription
@@ -54,24 +16,12 @@ async function extractTextFromPDF(pdfUrl: string): Promise<string> {
  */
 export async function POST(req: NextRequest): Promise<NextResponse> { // Changed to POST
   try {
-    const { resumeUrl, companyName, industry, jobDescription } = await req.json(); // Get data from request body
+    const { resumeContent, companyName, industry, jobDescription } = await req.json(); // Get data from request body
 
     if (!process.env.OPENAI_API_KEY) {
       return NextResponse.json(
         { error: 'OPENAI_API_KEY is not set in environment variables.' },
         { status: 500 }
-      );
-    }
-
-    let pdfText = 'NA';
-    if (resumeUrl !== '') {
-      pdfText = await extractTextFromPDF(resumeUrl);
-      console.log('resume extracted');
-    }
-    if (!pdfText) {
-      return NextResponse.json(
-        { error: 'Could not extract text from the provided URL.' },
-        { status: 400 }
       );
     }
 
@@ -104,15 +54,13 @@ export async function POST(req: NextRequest): Promise<NextResponse> { // Changed
                       ***Job Description:***\n
                       ${jobDescription !== '' ? jobDescription : 'N/A'}\n
                       ***Resume Content:***\n
-                      ${pdfText}`,
+                      ${resumeContent}`,
         },
       ],
       temperature: 0.3,
     });
 
     const result = openaiResponse.choices[0]?.message?.content;
-    
-    console.log(result);// Get the string
 
     return NextResponse.json(result, { status: 200 }); // Return the string in a JSON response
   } catch (error: unknown) {
