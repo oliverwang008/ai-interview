@@ -110,7 +110,7 @@ export default function QuestionsPage() {
 
   useEffect(() => {
     const fetchUrl = async () => {
-      const url = await synthesizeSpeech(currentQA.question);
+      const url = await getSpeech(currentQA.question);
       setAudioUrl(url);
       await revealQuestion();
     }
@@ -118,6 +118,32 @@ export default function QuestionsPage() {
       fetchUrl();
     }
   }, [currentQA]);
+
+  const getSpeech = async (textToSpeak: string) => {
+    try {
+        const response = await fetch('/api/generate-speech', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ text: textToSpeak }),
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || 'Failed to generate speech');
+        }
+
+        const audioBlob = await response.blob();
+        const url = URL.createObjectURL(audioBlob);
+        return url;
+    } catch (error: unknown) {
+        console.error("Error in getAudioUrl:", error);
+        return null;
+    }
+  }
+    
+
 
   const startInterview = async () => {
     if (analytics) {

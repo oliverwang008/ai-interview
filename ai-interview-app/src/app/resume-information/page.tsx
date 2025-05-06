@@ -114,7 +114,7 @@ const ResumeInformation: React.FC = () => {
 
     const handleSubmit = async () => {
         if (analytics) {
-            logEvent(analytics, 'generate_interview');
+            logEvent(analytics, 'generate_resume');
         }
         setLoading(true);
         let generatedResume = '';
