@@ -18,12 +18,12 @@ export async function POST(req: NextRequest): Promise<NextResponse> { // Changed
   try {
     const { resumeContent, companyName, industry, jobDescription } = await req.json(); // Get data from request body
 
-    if (!process.env.OPENAI_API_KEY) {
-      return NextResponse.json(
-        { error: 'OPENAI_API_KEY is not set in environment variables.' },
-        { status: 500 }
-      );
-    }
+    //if (!process.env.OPENAI_API_KEY) {
+      //return NextResponse.json(
+        //{ error: 'OPENAI_API_KEY is not set in environment variables.' },
+        //{ status: 500 }
+      //);
+    //}
 
     const openaiResponse = await openai.chat.completions.create({
       model: 'gpt-4o',
