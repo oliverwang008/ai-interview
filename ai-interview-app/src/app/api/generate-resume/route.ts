@@ -36,10 +36,18 @@ export async function POST(req: NextRequest): Promise<NextResponse> { // Changed
           role: 'user',
           content: `Please generate a styled HTML resume that is highly tailored to the following job description, enhancing the provided resume content to align with the requirements and keywords. The layout should be advanced yet professional, suitable for PDF export.\n
                       
-                      ***Formatting and Styling***\n
-                      - Use only black font color and a white background.\n
-                      - Do not include any margins in the HTML structure itself.\n
-                      
+                      ***Formatting and Styling***
+                      -   Use only black font color and a white background.\n
+                      -   Ensure the HTML is well-formatted, with proper indentation and line breaks, for readability.\n
+                      -   Use semantic HTML5 elements (e.g., '<header>', '<main>', '<section>', '<article>', '<ul>', '<ol>').
+                      -   Incorporate HTML styling, including:
+                        -   Use of relative units (e.g., 'em', 'rem', 'vw', 'vh') for responsiveness.
+                        -   A clean, sans-serif font (e.g., Arial, Helvetica, sans-serif).
+                        -   Center the name and contact information at the top of the resume, the rest of the content should align to the left.
+                        -   Use a horizontal rule (<hr>) to separate each major section (e.g., "Experience," "Education," "Skills").
+                        -   Use  style="font-size: 1.4em; line-height: 1.5;" for the main title (name), style="font-size: 1.2em; line-height: 1.5;" for section titles, and style="font-size: 1em; line-height: 1.5;" for regular text.
+                        -   Ensure there is no margin or padding applied to the main content areas.
+
                       ***Content Enhancement***\n
                       - Analyze the "job description" and identify key skills, responsibilities, and qualifications.\n
                       - Review the "resume content" and rephrase or emphasize existing information to better match the job description.\n

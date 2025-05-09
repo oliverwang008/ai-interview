@@ -1,10 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import OpenAI from 'openai';
 
-// Initialize OpenAI (Move this outside the handler for efficiency)
-const openai = new OpenAI({
-  apiKey: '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'//process.env.OPENAI_API_KEY, // Access server-side env variable
-});
+const OPENAI_API_KEY = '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';
 
 /**
  * Generates interview questions based on a given resume (PDF URL).
@@ -17,10 +13,14 @@ const openai = new OpenAI({
  */
 export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
-    const { resumeContent, companyName, industry, jobDescription, questionNumber } =
-      await req.json();
+    const { resumeContent, companyName, industry, jobDescription, questionNumber } = await req.json();
 
-    const openaiResponse = await openai.chat.completions.create({
+    const url = 'https://api.openai.com/v1/chat/completions';
+    const headers = {
+      'Authorization': `Bearer ${OPENAI_API_KEY}`,
+      'Content-Type': 'application/json',
+    };
+    const body = JSON.stringify({
       model: 'gpt-4-turbo',
       messages: [
         {
@@ -56,10 +56,21 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       //max_tokens: 150,
     });
 
-    const data = await openaiResponse;
-    const result = data.choices[0]?.message?.content; // Add null/undefined check
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: headers,
+      body: body,
+    });
 
-    return NextResponse.json(result || { error: "No content from OpenAI" }, { status: 200 });
+    if (!response.ok) {
+      const errorData = await response.json();
+      console.error('OpenAI API error:', errorData);
+      throw new Error(`OpenAI API request failed: ${response.status} - ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    return NextResponse.json(data['choices'][0]['message']['content'], { status: 200 });
+
   } catch (error: unknown) {
     console.error('Error calling OpenAI API:', error);
     return NextResponse.json(

@@ -1,35 +1,56 @@
 import { NextResponse } from 'next/server';
-import OpenAI from 'openai';
 import { PassThrough, Readable } from 'stream';
 
-const openai = new OpenAI({
-  apiKey: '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'//process.env.OPENAI_API_KEY,
-});
+//  No longer need OpenAI import
+// import OpenAI from 'openai';
+
+// const openai = new OpenAI({
+//   apiKey: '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'//process.env.OPENAI_API_KEY,
+// });
+
+const OPENAI_API_KEY = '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';
 
 /**
- * Converts text to speech using OpenAI's API and returns the audio stream.
+ * Converts text to speech using OpenAI's API by sending a direct fetch request.
  *
  * @param {string} text - The text to convert to speech.
  * @returns {Promise<Readable | null>} - A Promise that resolves to a Readable stream of the audio, or null on error.
  */
 async function textToSpeech(text: string): Promise<Readable | null> {
     try {
-        const response = await openai.audio.speech.create({
+        const url = 'https://api.openai.com/v1/audio/speech';
+        const headers = {
+            'Authorization': `Bearer ${OPENAI_API_KEY}`,
+            'Content-Type': 'application/json',
+        };
+        const body = JSON.stringify({
             model: "gpt-4o-mini-tts", // Or tts-1-hd
             voice: "nova", // Or other supported voices like 'onyx', 'nova', 'shimmer'
             input: text,
             instructions: "Speak in a friendly and fast tone as a job interviewer",
         });
 
-        //  openai.audio.speech.create returns a Blob, not a ReadableStream in the server environment.
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: headers,
+            body: body,
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json(); // Attempt to get error details
+            console.error('OpenAI API error:', errorData);
+            throw new Error(`OpenAI API request failed: ${response.status} - ${response.statusText}`);
+        }
+
         const arrayBuffer = await response.arrayBuffer();
         const buffer = Buffer.from(arrayBuffer);
+
+        // Create a new Readable stream from the Buffer
         const stream = new PassThrough();
         stream.end(buffer);
-
         return stream;
 
-    } catch (error) {
+    } catch (error: unknown) {
         console.error('Error generating speech:', error);
         return null;
     }
@@ -56,7 +77,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         }
 
         // Set the appropriate content type for the audio data.
-        const contentType = 'audio/mpeg'; //  'audio/mp3'
+        const contentType = 'audio/mpeg';
 
         // Stream the audio data directly in the NextResponse
         return new NextResponse(audioStream as any, { // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -65,6 +86,6 @@ export async function POST(request: Request): Promise<NextResponse> {
             },
         });
     } catch (error: unknown) {
-        return NextResponse.json({ error: `An error occurred: ${error}` }, { status: 500 });
+        return NextResponse.json({ error: error}, { status: 500 });
     }
 }
