@@ -85,6 +85,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               {user 
                     ? (<Link href="/interview-ready" className={pathname === "/interview-information" || pathname === "/interview-ready" ? "text-yellow-300" : "text-white"}><b>{hasInterview ? "My Interview" : "Start Interview"}</b></Link>)
                     : (<Link href="/login" className="text-white"><b>Start Interview</b></Link>)}
+              {user 
+                    ? (<Link href="/resume-information" className={pathname === "/resume-information" || pathname === "/resume-builder" ? "text-yellow-300" : "text-white"}><b>Enhance Resume</b></Link>)
+                    : (<Link href="/login" className="text-white"><b>Enhance Resume</b></Link>)}
               <Link href="/pricing" className={pathname === "/pricing" ? "text-yellow-300" : "text-white"}><b>Pricing</b></Link>
               {user && <Link href="/profile" className={pathname === "/profile" ? "text-yellow-300" : "text-white"}><b>Profile</b></Link>}
             </div>
@@ -135,6 +138,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                   {user 
                     ? (<Link href="/interview-ready" onClick={toggleDrawer} className={pathname === "/interview-information" || pathname === "/interview-ready" ? "text-yellow-300" : "text-white"}><b>{hasInterview ? "My Interview" : "Start Interview"}</b></Link>)
                     : (<Link href="/login" onClick={toggleDrawer} className="text-white"><b>Start Interview</b></Link>)}
+                  {user 
+                    ? (<Link href="/resume-information" className={pathname === "/resume-information" || pathname === "/resume-builder" ? "text-yellow-300" : "text-white"}><b>Enhance Resume</b></Link>)
+                    : (<Link href="/login" className="text-white"><b>Enhance Resume</b></Link>)}
                   <Link href="/pricing" onClick={toggleDrawer} className={pathname === "/pricing" ? "text-yellow-300" : "text-white"}><b>Pricing</b></Link>
                   {user && <Link href="/profile" onClick={toggleDrawer} className={pathname === "/profile" ? "text-yellow-300" : 'text-white'}><b>Profile</b></Link>}
                   <div>

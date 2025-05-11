@@ -123,3 +123,13 @@ export async function fetchUserPremium(uid: string) {
       return false;
   }
 }
+
+export async function fetchUserExpiry(uid: string) {
+  const userData = await getUserData(uid);
+  if (userData) {
+      const expiry = userData.expiry || null;
+      return expiry;
+  } else {
+      return false;
+  }
+}

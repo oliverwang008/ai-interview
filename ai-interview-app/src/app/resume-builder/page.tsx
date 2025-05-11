@@ -17,6 +17,7 @@ const DownloadableResume: React.FC = () => {
     const [enhancedResume, setEnhancedResume] = useState('');
     const resumeRef = useRef<HTMLDivElement>(null);
     const [isOpen, setIsOpen] = useState(false);
+    const [isDownloading, setIsDownloading] = useState(false);
 
     useEffect(() => {
         if (auth) {
@@ -46,7 +47,7 @@ const DownloadableResume: React.FC = () => {
 
     useEffect(() => {
         if (resumeName == null) {
-            router.push('/interview-information');
+            router.push('/resume-information');
         }
     }, [resumeName]);
 
@@ -64,7 +65,8 @@ const DownloadableResume: React.FC = () => {
         }
     }
       
-  const handleDownload = async () => {
+    const handleDownload = async () => {
+        setIsDownloading(true);
         let html = '';
         if(user) {
             const htmlContent = await getResumeContent(user.uid);
@@ -73,7 +75,7 @@ const DownloadableResume: React.FC = () => {
             html = htmlContent.slice(startIndex,endIndex);
         }
 
-        const res = await fetch('/api/generate-pdf', {
+        const res = await fetch('https://pdf-generator-api-111262394952.us-west2.run.app/generate-pdf', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -94,6 +96,7 @@ const DownloadableResume: React.FC = () => {
         a.download = 'resume-aiofferme.pdf';
         a.click();
         window.URL.revokeObjectURL(url);
+        setIsDownloading(false);
     };
 
     const downloadPdf = async () => {
@@ -138,19 +141,32 @@ const DownloadableResume: React.FC = () => {
     return (
         <div className="bg-gradient-to-br from-blue-100 to-purple-100 p-5 min-h-screen">
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', justifyContent: 'flex-start' }}>
-            <p className="p-5 text-xl font-semibold mb-6 text-gray-800 mt-30 mb-10" style={{ fontSize: '1.5rem' }}>Your Resume for {resumeName} is Generated</p>
-            
-            <button
-                onClick={showResume}
-                className="w-60 mt-3 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
-            >
-                Show Resume
-            </button>
+            <div className="text-green-500 text-6xl mb-4 mt-50">
+              {/* Replace with a success icon from a library like react-icons */}
+              {/* Example using react-icons: */}
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth={1.5}
+                stroke="currentColor"
+                className="w-16 h-16"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+      
+            </div>
+            <p className="text-2xl font-semibold mb-6">Your Resume for {resumeName} is Generated</p>
             <button
                 onClick={handleDownload}
-                className="w-60 mt-3 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+                disabled={isDownloading}
+                className={isDownloading ? "w-60 mt-3 bg-gray-500 text-white font-bold py-2 px-4 rounded" : "w-60 mt-3 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"}
             >
-                Download Resume
+                {isDownloading ? 'Downloading...' : 'Download Resume'}
             </button>
             
         </div>

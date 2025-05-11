@@ -15,7 +15,7 @@ export default function Pricing() {
     };
 
     if (isLoading) {
-        return <Loading message="Processing data..." />;
+        return <Loading message="Redirecting..." />;
     };
 
 

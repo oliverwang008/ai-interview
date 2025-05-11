@@ -8,7 +8,7 @@ import { motion } from "framer-motion";
 import { synthesizeSpeech } from '@/lib/textToSpeech';
 import { ArrowLeftIcon, ArrowRightIcon } from '@heroicons/react/20/solid';
 import Loading from "@/components/Loading";
-import { fetchUserPremium } from "@/lib/userData";
+import { fetchUserExpiry, fetchUserPremium } from "@/lib/userData";
 import { useRouter } from 'next/navigation'; // or 'react-router-dom'
 import { analytics, logEvent } from '@/firebase';
 import Link from "next/link";
@@ -31,6 +31,7 @@ export default function QuestionsPage() {
   const [currentQA, setCurrentQA] = useState<QA>({question:"", answer: ""});
   const [questionNumber, setQuestionNumber] = useState(2);
   const [userPremium, setUserPremium] = useState(false);
+  const [userExpiry, setUserExpiry] = useState(Date.now() - 60000);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [companyName, setCompanyName] = useState("");
   const [loading, setLoading] = useState(false);
@@ -96,6 +97,9 @@ export default function QuestionsPage() {
     const setPremium = async () => {
         if(user) {
             setUserPremium(await fetchUserPremium(user.uid));
+            if (await fetchUserExpiry(user.uid)) {
+              setUserExpiry(await fetchUserExpiry(user.uid));
+            }
         }
     }
     setPremium();
@@ -110,7 +114,7 @@ export default function QuestionsPage() {
 
   useEffect(() => {
     const fetchUrl = async () => {
-      const url = await getSpeech(currentQA.question);
+      const url = await synthesizeSpeech(currentQA.question);
       setAudioUrl(url);
       await revealQuestion();
     }
@@ -118,32 +122,6 @@ export default function QuestionsPage() {
       fetchUrl();
     }
   }, [currentQA]);
-
-  const getSpeech = async (textToSpeak: string) => {
-    try {
-        const response = await fetch('/api/generate-speech', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ text: textToSpeak }),
-        });
-
-        if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.error || 'Failed to generate speech');
-        }
-
-        const audioBlob = await response.blob();
-        const url = URL.createObjectURL(audioBlob);
-        return url;
-    } catch (error: unknown) {
-        console.error("Error in getAudioUrl:", error);
-        return null;
-    }
-  }
-    
-
 
   const startInterview = async () => {
     if (analytics) {
@@ -277,7 +255,7 @@ export default function QuestionsPage() {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5 }}
             style={{
-              filter: `${userPremium ? 'blur(0px)' : 'blur(5px)'}`,
+              filter: `${userPremium && (userExpiry > Date.now()) ? 'blur(0px)' : 'blur(5px)'}`,
             }}
           >
             {typedAnswer}
@@ -285,7 +263,7 @@ export default function QuestionsPage() {
         )}
         
       </div>
-      {(!userPremium && showAnswer && index !== null) ? 
+      {(!(userPremium && (userExpiry > Date.now())) && showAnswer && index !== null) ? 
         (
           <p className="text-gray-700 mt-4">
             See clear answers and practice without limits!{' '}
@@ -326,7 +304,7 @@ export default function QuestionsPage() {
               Show Sample Answer
             </button>
             ) : (
-              userPremium ? (
+              userPremium && (userExpiry > Date.now()) ? (
                 <button
                   onClick={revealAnswer}
                   disabled

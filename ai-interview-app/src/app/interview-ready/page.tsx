@@ -5,7 +5,7 @@ import { analytics, auth, logEvent } from '@/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { getCompanyName } from '@/lib/questionData';
 import Loading from '@/components/Loading';
-import { fetchUserPremium } from '@/lib/userData';
+import { fetchUserExpiry, fetchUserPremium } from '@/lib/userData';
 import Link from 'next/link';
 
 
@@ -16,6 +16,7 @@ const InterviewReady: React.FC = () => {
     const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(false);
     const [userPremium, setUserPremium] = useState(false);
+    const [userExpiry, setUserExpiry] = useState(Date.now() - 60000);
     const [interviewError, setInterviewError] = useState(false);
 
     useEffect(() => {
@@ -47,10 +48,13 @@ const InterviewReady: React.FC = () => {
         const setPremium = async () => {
             if(user) {
                 setUserPremium(await fetchUserPremium(user.uid));
+                if (await fetchUserExpiry(user.uid)) {
+                    setUserExpiry(await fetchUserExpiry(user.uid));
+                }
             }
         }
         setPremium();
-       }, [user]);
+    }, [user]);
     
 
     useEffect(() => {
@@ -66,8 +70,8 @@ const InterviewReady: React.FC = () => {
     const anotherInterview = () => {
         if (analytics) {
             logEvent(analytics, 'another_interview');
-          }
-        if (userPremium) {
+        }
+        if (userPremium && (userExpiry > Date.now())) {
             router.push('/interview-information');
         } else {
             setInterviewError(true);

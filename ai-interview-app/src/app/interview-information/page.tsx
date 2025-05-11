@@ -9,9 +9,10 @@ import { useRouter } from 'next/navigation';
 import Select from 'react-select';
 import FileUploadButton from '@/components/FileUploadButton';
 import Loading from '@/components/Loading';
-import { fetchUserPremium } from '@/lib/userData';
+import { fetchUserExpiry,  fetchUserPremium } from '@/lib/userData';
 import { analytics, logEvent } from '@/firebase';
 import PrivacyPolicy from '@/components/PrivacyPolicy';
+import { generateInterviewQuestions } from '@/lib/openai';
 
 interface IndustryOption {
     value: string;
@@ -50,6 +51,7 @@ const InterviewInformation: React.FC = () => {
     const [loading, setLoading] = useState(false);
     const [user, setUser] = useState<User | null>(null);
     const [userPremium, setUserPremium] = useState(false);
+    const [userExpiry, setUserExpiry] = useState(Date.now() - 60000);
     const [resumeUrl, setResumeUrl] = useState<string | null>(null);
     const [questionNumber, setQuestionNumber] = useState("");
     const router = useRouter();
@@ -81,52 +83,13 @@ const InterviewInformation: React.FC = () => {
         const setPremium = async () => {
             if(user) {
                 setUserPremium(await fetchUserPremium(user.uid));
+                if (await fetchUserExpiry(user.uid)) {
+                    setUserExpiry(await fetchUserExpiry(user.uid));
+                }
             }
         }
         setPremium();
     }, [user]);
-
-
-    async function getInterviewQuestions(
-        resumeContent: string,
-        companyName: string,
-        industry: string,
-        jobDescription: string,
-        questionNumber: string
-    ): Promise<string> {
-        try {
-            const response = await fetch('/api/generate-interview', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    resumeContent,
-                    companyName,
-                    industry,
-                    jobDescription,
-                    questionNumber,
-                }),
-            });
-        
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-        
-            const data = await response.json(); // Parse the JSON response
-        
-            if (typeof data === 'string') {
-                return data; // Return the string
-            }
-            else{
-                throw new Error("Unexpected response type. Expected a string.");
-            }
-        
-        } catch (error: unknown) {
-            console.error('Error generating interview questions:', error);
-            throw error; // Re-throw the error to be handled by the caller
-        }
-    }
 
     const handleSubmit = async () => {
         if (analytics) {
@@ -157,7 +120,7 @@ const InterviewInformation: React.FC = () => {
                 if (resumeUrl) {
                     resumeContentValue = await extractTextFromPDF(resumeUrl);
                 }
-                generatedQuestions = await getInterviewQuestions(resumeContentValue, companyName, industryValue, jobDescription, questionNumber);
+                generatedQuestions = await generateInterviewQuestions(resumeContentValue, companyName, industryValue, jobDescription, questionNumber);
             }
             if (user && (resumeUrl || jobDescription)) {
                 await setDoc(doc(db, "questions", user.uid), {
@@ -303,7 +266,7 @@ const InterviewInformation: React.FC = () => {
         <div className="p-6 max-w-2xl mx-auto">
             <h2 className="text-2xl font-bold mb-4">Tell Us About Your Interview</h2>
             <div className="pb-3">
-                <label className="block text-m font-medium text-gray-700">Company Name</label>
+                <label className="block text-m font-medium text-gray-700">Company Name{<span style={{ color: 'red' }}> *</span>}</label>
                 <input
                     type="text"
                     value={companyName}
@@ -365,7 +328,7 @@ const InterviewInformation: React.FC = () => {
                     >
                     <option value="">Select Questions</option>
                     <option value="2">2 Questions</option>
-                    {userPremium ? (
+                    {userPremium && (userExpiry > Date.now()) ? (
                         <>
                         <option value="7">7 Questions</option>
                         <option value="10">10 Questions</option>

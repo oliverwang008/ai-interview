@@ -1,44 +1,17 @@
-import { getDocument, GlobalWorkerOptions } from "pdfjs-dist";
+import { GlobalWorkerOptions } from "pdfjs-dist";
 
 GlobalWorkerOptions.workerSrc = "/pdf.worker.mjs";
 
 /**
- * Fetches and extracts text from a given PDF URL.
- * @param {string} pdfUrl - The URL of the PDF file.
- * @returns {Promise<string>} - Extracted text content.
- */
-export async function extractTextFromPDF(pdfUrl) {
-  try {
-    const response = await fetch(pdfUrl);
-    if (!response.ok) throw new Error(`Failed to fetch PDF: ${response.statusText}`);
-    const pdfData = await response.arrayBuffer();
-
-    const pdf = await getDocument({ data: pdfData }).promise;
-    let extractedText = "";
-
-    for (let i = 1; i <= pdf.numPages; i++) {
-      const page = await pdf.getPage(i);
-      const textContent = await page.getTextContent();
-      extractedText += textContent.items.map((item) => item.str).join(" ") + "\n";
-    }
-
-    return extractedText;
-  } catch (error) {
-    console.error("Error extracting text from PDF:", error);
-    return "";
-  }
-}
-
-/**
  * Generates interview questions based on a given resume (PDF URL).
- * @param {string} resumeUrl - The URL of the resume PDF.
+ * @param {string} resumeContent - The URL of the resume PDF.
  * @param {string} companyName
  * @param {string | null} industry
  * @param {string} jobDescription
  * @returns {Promise<string>} - A list of generated interview questions.
  */
-export async function generateInterviewQuestions(resumeUrl, companyName, industry, jobDescription, questionNumber) {
-  const apiKey = process.env.OPENAI_API_KEY; // Securely store your API key
+export async function generateInterviewQuestions(resumeContent, companyName, industry, jobDescription, questionNumber) {
+  const apiKey = process.env.NEXT_PUBLIC_OPENAI_API_KEY; // Securely store your API key
   const apiUrl = 'https://api.openai.com/v1/chat/completions'; // Or other endpoint
 
   if (!apiKey) {
@@ -46,13 +19,6 @@ export async function generateInterviewQuestions(resumeUrl, companyName, industr
   }
 
   try {
-    let pdfText = 'NA';
-    if (resumeUrl !== '') {
-      pdfText = await extractTextFromPDF(resumeUrl);
-    }
-    if (!pdfText) {
-      return ["Could not extract text from the provided URL."];
-    }
     const response = await fetch(apiUrl, {
       method: 'POST',
       headers: {
@@ -75,7 +41,7 @@ export async function generateInterviewQuestions(resumeUrl, companyName, industr
                                     - Industry: ${industry ? industry : 'N/A'}\n
                                     - Company: ${companyName !== '' ? companyName : 'N/A'}\n
                                     - Job Description: ${jobDescription !== '' ? jobDescription : 'N/A'}\n
-                                    - resume content: \n${pdfText}\n
+                                    - resume content: \n${resumeContent}\n
                                   7. **Behavioral Questions:** Include behavioral questions that start with "Tell me about a time..." or "Describe a situation where..." to assess the candidate's problem-solving and interpersonal skills.\n\n
                                   8. **Technical Questions:** If applicable based on the resume and job description, include some relevant technical questions.\n\n
                                   9. **Realistic Answers:** Sample answers should be thorough, specific, and demonstrate a strong understanding of the subject matter.\n\n
@@ -100,14 +66,14 @@ export async function generateInterviewQuestions(resumeUrl, companyName, industr
 
 /**
  * Generates interview questions based on a given resume (PDF URL).
- * @param {string} resumeUrl - The URL of the resume PDF.
+ * @param {string} resumeContent - The content of the resume PDF.
  * @param {string} companyName
  * @param {string | null} industry
  * @param {string} jobDescription
  * @returns {Promise<string>} - A list of generated interview questions.
  */
-export async function reformatResume(resumeUrl, companyName, industry, jobDescription) {
-  const apiKey = process.env.OPENAI_API_KEY; // Securely store your API key
+export async function reformatResume(resumeContent, companyName, industry, jobDescription) {
+  const apiKey = process.env.NEXT_PUBLIC_OPENAI_API_KEY; // Securely store your API key
   const apiUrl = 'https://api.openai.com/v1/chat/completions'; // Or other endpoint
 
   if (!apiKey) {
@@ -115,14 +81,6 @@ export async function reformatResume(resumeUrl, companyName, industry, jobDescri
   }
 
   try {
-    let pdfText = 'NA';
-    if (resumeUrl !== '') {
-      pdfText = await extractTextFromPDF(resumeUrl);
-      console.log('resume extracted');
-    }
-    if (!pdfText) {
-      return ["Could not extract text from the provided URL."];
-    }
     const response = await fetch(apiUrl, {
       method: 'POST',
       headers: {
@@ -140,10 +98,18 @@ export async function reformatResume(resumeUrl, companyName, industry, jobDescri
             role: `user`,
             content: `Please generate a styled HTML resume that is highly tailored to the following job description, enhancing the provided resume content to align with the requirements and keywords. The layout should be advanced yet professional, suitable for PDF export.\n
                       
-                      ***Formatting and Styling***\n
-                      - Use only black font color and a white background.\n
-                      - Do not include any margins in the HTML structure itself.\n
-                      
+                      ***Formatting and Styling***
+                      -   Use only black font color and a white background.\n
+                      -   Ensure the HTML is well-formatted, with proper indentation and line breaks, for readability.\n
+                      -   Use semantic HTML5 elements (e.g., '<header>', '<main>', '<section>', '<article>', '<ul>', '<ol>').
+                      -   Incorporate HTML styling, including:
+                        -   Use of relative units (e.g., 'em', 'rem', 'vw', 'vh') for responsiveness.
+                        -   A clean, sans-serif font (e.g., Arial, Helvetica, sans-serif).
+                        -   Center the name and contact information at the top of the resume, the rest of the content should align to the left.
+                        -   Use a horizontal rule (<hr>) to separate each major section (e.g., "Experience," "Education," "Skills").
+                        -   Use  style="font-size: 1.4em; line-height: 1.5;" for the main title (name), style="font-size: 1.2em; line-height: 1.5;" for section titles, and style="font-size: 1em; line-height: 1.5;" for regular text.
+                        -   Ensure there is no margin or padding applied to the main content areas.
+
                       ***Content Enhancement***\n
                       - Analyze the "job description" and identify key skills, responsibilities, and qualifications.\n
                       - Review the "resume content" and rephrase or emphasize existing information to better match the job description.\n
@@ -154,13 +120,14 @@ export async function reformatResume(resumeUrl, companyName, industry, jobDescri
                       - Only include the complete HTML content in your response.\n
                       - Start the response with \`<!DOCTYPE html>\` and end the response with \`</html>\`.\n
                       ***Industry:*** ${industry}\n
+                      ***CompanyName:*** ${companyName}\n
                       ***Job Description:***\n
                       ${jobDescription}\n
                       ***Resume Content:***\n
-                      ${pdfText}`,
+                      ${resumeContent}`,
           },                
         ],
-        temperature: 0.3,
+        temperature: 0.2,
         //max_tokens: 150,
       }),
     });

@@ -11,6 +11,9 @@ import Loading from '@/components/Loading';
 import { analytics, logEvent } from '@/firebase';
 import PrivacyPolicy from '@/components/PrivacyPolicy';
 import { extractTextFromPDF } from '@/lib/pdfToText';
+import { reformatResume } from '@/lib/openai';
+import { fetchUserExpiry, fetchUserPremium } from '@/lib/userData';
+import Link from 'next/link';
 
 interface IndustryOption {
     value: string;
@@ -48,6 +51,8 @@ const ResumeInformation: React.FC = () => {
     const [jobDescription, setJobDescription] = useState('');
     const [loading, setLoading] = useState(false);
     const [user, setUser] = useState<User | null>(null);
+    const [userPremium, setUserPremium] = useState(false);
+    const [userExpiry, setUserExpiry] = useState(Date.now() - 60000);
     const [resumeUrl, setResumeUrl] = useState<string | null>(null);
     const router = useRouter();
     const [pdfDocuments, setPdfDocuments] = useState<PdfDocument[]>([]);
@@ -57,6 +62,7 @@ const ResumeInformation: React.FC = () => {
     const [resumeError, setResumeError] = useState('');
     const [privacyError, setPrivacyError] = useState('');
     const [isDialogOpen, setIsDialogOpen] = useState(false);
+    const [premiumError, setPremiumError] = useState(false);
 
     useEffect(() => {
         setIsClient(true);
@@ -73,89 +79,66 @@ const ResumeInformation: React.FC = () => {
         }
     }, []);
 
-    async function getReformattedResume(
-        resumeContent: string,
-        companyName: string,
-        industry: string,
-        jobDescription: string
-    ): Promise<string> {
-        try {
-            const response = await fetch('/api/generate-resume', { // Use the correct API route path
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    resumeContent,
-                    companyName,
-                    industry,
-                    jobDescription,
-                }),
-            });
-        
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
+    useEffect(() => {
+        const setPremium = async () => {
+            if(user) {
+                setUserPremium(await fetchUserPremium(user.uid));
+                if (await fetchUserExpiry(user.uid)) {
+                    setUserExpiry(await fetchUserExpiry(user.uid));
+                }
             }
-        
-            const data = await response.json(); // Parse the JSON response
-        
-            if (typeof data === 'string') {
-                return data; // Return the string
-            }
-            else{
-                throw new Error("Unexpected response type. Expected a string.");
-            }
-        
-        } catch (error: unknown) {
-            console.error('Error fetching reformatted resume:', error);
-            throw error; // Re-throw the error to be handled by the caller
         }
-    }
+        setPremium();
+    }, [user]);
 
     const handleSubmit = async () => {
         if (analytics) {
             logEvent(analytics, 'generate_resume');
         }
-        setLoading(true);
-        let generatedResume = '';
-        let industryValue = '';
-        let resumeContentValue = '';
-        try {
-            if (!companyName || ((pdfDocuments.length <= 0 && !jobDescription) || !agreePrivacy)) {
-                if (!companyName) {
-                    setCompanyError('Please provide company name');
-                }
-                if (pdfDocuments.length <= 0 && !jobDescription) {
-                    setResumeError('Please either input the job description or upload your resume');
-                }
-                if (!agreePrivacy) {
-                    setPrivacyError('Please check the privacy policy to proceed');
-                }
-                return;
-            } else {
-                if (selectedIndustry) {
-                    industryValue = selectedIndustry.value;
-                }
-                if (resumeUrl) {
-                    resumeContentValue = resumeContentValue = await extractTextFromPDF(resumeUrl);;
-                }
-                generatedResume = await getReformattedResume(resumeContentValue, companyName, industryValue, jobDescription);
+        if (userPremium && (userExpiry > Date.now())) {
+            setLoading(true);
+            let generatedResume = '';
+            let industryValue = '';
+            let resumeContentValue = '';
+            try {
+                if (!companyName || ((pdfDocuments.length <= 0 && !jobDescription) || !agreePrivacy)) {
+                    if (!companyName) {
+                        setCompanyError('Please provide company name');
+                    }
+                    if (pdfDocuments.length <= 0) {
+                        setResumeError('Please upload your resume for enhancement');
+                    }
+                    if (!agreePrivacy) {
+                        setPrivacyError('Please check the privacy policy to proceed');
+                    }
+                    return;
+                } else {
+                    if (selectedIndustry) {
+                        industryValue = selectedIndustry.value;
+                    }
+                    if (resumeUrl) {
+                        resumeContentValue = resumeContentValue = await extractTextFromPDF(resumeUrl);;
+                    }
+                    generatedResume = await reformatResume(resumeContentValue, companyName, industryValue, jobDescription);
 
+                }
+                if (user && (resumeUrl || jobDescription)) {
+                    await setDoc(doc(db, "resume", user.uid), {
+                        "industry": selectedIndustry? selectedIndustry.value : '',
+                        "companyName": companyName,
+                        "jobDescription": jobDescription,
+                        "resume": generatedResume,
+                        "timestamp": new Date(),
+                    });
+                }
+                router.push('/resume-builder')
+            } catch (error) {
+                console.error('Error submit:', error);
+            } finally {
+                setLoading(false);
             }
-            if (user && (resumeUrl || jobDescription)) {
-                await setDoc(doc(db, "resume", user.uid), {
-                    "industry": selectedIndustry? selectedIndustry.value : '',
-                    "companyName": companyName,
-                    "jobDescription": jobDescription,
-                    "resume": generatedResume,
-                    "timestamp": new Date(),
-                });
-            }
-            router.push('/resume-builder')
-        } catch (error) {
-            console.error('Error submit:', error);
-        } finally {
-            setLoading(false);
+        } else {
+            setPremiumError(true);
         }
     };
     
@@ -283,15 +266,16 @@ const ResumeInformation: React.FC = () => {
 
     return (
         <div className="p-6 max-w-2xl mx-auto">
-            <h2 className="text-2xl font-bold mb-4">Tell Us About Your Interview</h2>
+            <h2 className="text-2xl font-bold mb-4">Tell Us About The Job You're Applying For</h2>
             <div className="pb-3">
-                <label className="block text-m font-medium text-gray-700">Company Name</label>
+                <label className="block text-m font-medium text-gray-700">Company Name{<span style={{ color: 'red' }}> *</span>}</label>
                 <input
                     type="text"
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
                     className="mt-1 block w-full rounded-md border p-2 focus:border-indigo-500 focus:ring-indigo-500"
                     style={{ borderColor: '#D3D3D3', backgroundColor: 'white' }}
+                    required
                 />
                 {companyError && (<p className="text-red-500">{companyError}</p>)}
             </div>
@@ -306,7 +290,7 @@ const ResumeInformation: React.FC = () => {
                 />
             </div>
             <div className="mb-3">
-                <label className="block text-m font-medium text-gray-700">Job Description (Optional if resume is provided)</label>
+                <label className="block text-m font-medium text-gray-700">Job Description (Optional)</label>
                 <textarea
                     spellCheck="false"
                     value={jobDescription}
@@ -358,7 +342,7 @@ const ResumeInformation: React.FC = () => {
             </div>
             {privacyError && (<p className="text-red-500">{privacyError}</p>)}
             {user && (
-                fileLoading ? (
+                fileLoading || premiumError? (
                     <div>
                         <button
                             onClick={handleSubmit}
@@ -379,10 +363,21 @@ const ResumeInformation: React.FC = () => {
                         Generate Enhanced Resume
                     </button>
                 </div>
-                )
-
-                
+                )  
             )}
+            {premiumError ? 
+                (
+                <p className="text-gray-700 mt-2">
+                    Ready to see your enhanced resume?{' '}
+                    <Link href="/pricing" className="text-blue-600 hover:underline">
+                    Unlock Premium
+                    </Link>{' '}
+                </p>
+                ):(
+                null
+                )
+            }
+
             {isDialogOpen && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
                 <div className="bg-white p-6 rounded-md shadow-lg w-[500px]">
