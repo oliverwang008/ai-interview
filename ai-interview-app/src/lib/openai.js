@@ -113,7 +113,7 @@ export async function reformatResume(resumeContent, companyName, industry, jobDe
                       ***Content Enhancement***\n
                       - Analyze the "job description" and identify key skills, responsibilities, and qualifications.\n
                       - Review the "resume content" and rephrase or emphasize existing information to better match the job description.\n
-                      - If relevant, suggest adding or reordering sections to highlight the most pertinent qualifications for this specific role.\n
+                      - If relevant, add or reorder sections to highlight the most pertinent qualifications for this specific role.\n
                       - Ensure action verbs are used effectively to describe accomplishments.\n
                       
                       ***Response Format***\n

@@ -100,17 +100,26 @@ const InterviewInformation: React.FC = () => {
         let industryValue = '';
         let resumeContentValue = '';
         try {
-            if (!companyName || ((pdfDocuments.length <= 0 && !jobDescription) || questionNumber == "" || !agreePrivacy)) {
+            if (!companyName || (pdfDocuments.length <= 0 && !jobDescription) || questionNumber == "" || !agreePrivacy) {
                 if (!companyName) {
                     setCompanyError('Please provide company name');
+                } else {
+                    setCompanyError('');
                 }
                 if (pdfDocuments.length <= 0 && !jobDescription) {
                     setResumeError('Please either input the job description or upload your resume');
+                } else {
+                    setResumeError('');
                 }
                 if (questionNumber == "") {
                     setQuestionError('Please choose the number of questions for your interview');
-                } if (!agreePrivacy) {
+                } else {
+                    setQuestionError('');
+                }
+                if (!agreePrivacy) {
                     setPrivacyError('Please check the privacy policy to proceed');
+                } else {
+                    setPrivacyError('');
                 }
                 return;
             } else {

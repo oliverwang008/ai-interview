@@ -59,6 +59,7 @@ const ResumeInformation: React.FC = () => {
     const [fileLoading, setFileLoading] = useState(false);
     const [agreePrivacy, setAgreePrivacy] = useState(false);
     const [companyError, setCompanyError] = useState('');
+    const [jobDescError, setJobDescError] = useState('');
     const [resumeError, setResumeError] = useState('');
     const [privacyError, setPrivacyError] = useState('');
     const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -101,15 +102,26 @@ const ResumeInformation: React.FC = () => {
             let industryValue = '';
             let resumeContentValue = '';
             try {
-                if (!companyName || ((pdfDocuments.length <= 0 && !jobDescription) || !agreePrivacy)) {
+                if (!companyName || !pdfDocuments.length || !jobDescription || !agreePrivacy ) {
                     if (!companyName) {
                         setCompanyError('Please provide company name');
+                    } else {
+                        setCompanyError('');
                     }
                     if (pdfDocuments.length <= 0) {
                         setResumeError('Please upload your resume for enhancement');
+                    } else {
+                        setResumeError('');
+                    }
+                    if (!jobDescription) {
+                        setJobDescError('Please provide job description');
+                    } else {
+                        setJobDescError('');
                     }
                     if (!agreePrivacy) {
                         setPrivacyError('Please check the privacy policy to proceed');
+                    } else {
+                        setPrivacyError('');
                     }
                     return;
                 } else {
@@ -266,7 +278,7 @@ const ResumeInformation: React.FC = () => {
 
     return (
         <div className="p-6 max-w-2xl mx-auto">
-            <h2 className="text-2xl font-bold mb-4">Tell Us About The Job You're Applying For</h2>
+            <h2 className="text-2xl font-bold mb-4">Tell Us About The Job You&apos;re Applying For</h2>
             <div className="pb-3">
                 <label className="block text-m font-medium text-gray-700">Company Name{<span style={{ color: 'red' }}> *</span>}</label>
                 <input
@@ -290,7 +302,7 @@ const ResumeInformation: React.FC = () => {
                 />
             </div>
             <div className="mb-3">
-                <label className="block text-m font-medium text-gray-700">Job Description (Optional)</label>
+                <label className="block text-m font-medium text-gray-700">Job Description{<span style={{ color: 'red' }}> *</span>}</label>
                 <textarea
                     spellCheck="false"
                     value={jobDescription}
@@ -300,7 +312,7 @@ const ResumeInformation: React.FC = () => {
                     style={{ borderColor: '#D3D3D3', backgroundColor: 'white' }}
                 />
             </div>
-            {resumeError && (<p className="text-red-500">{resumeError}</p>)}
+            {jobDescError && (<p className="text-red-500">{jobDescError}</p>)}
             {fileLoading ? (
                 <p>Loading File...</p>
             ) : (
@@ -321,6 +333,7 @@ const ResumeInformation: React.FC = () => {
                     </div>
                 </div>
             )}
+            {resumeError && (<p className="text-red-500">{resumeError}</p>)}
             <div className="flex items-center mb-5 mt-5">
                 <input
                 type="checkbox"
@@ -368,7 +381,7 @@ const ResumeInformation: React.FC = () => {
             {premiumError ? 
                 (
                 <p className="text-gray-700 mt-2">
-                    Ready to see your enhanced resume?{' '}
+                    Ready to see the enhanced resume tailored for your dream job?{' '}
                     <Link href="/pricing" className="text-blue-600 hover:underline">
                     Unlock Premium
                     </Link>{' '}

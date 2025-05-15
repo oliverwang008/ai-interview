@@ -6,6 +6,7 @@ import { onAuthStateChanged, User } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import TermsConditions from '@/components/TermsConditions';
 import { analytics, logEvent } from '@/firebase';
+import { gtagSendEvent } from '@/lib/gtag-events';
 
 interface Plan {
   name: string;
@@ -75,6 +76,7 @@ const SubscriptionPlans = ({ onProcessStart, onProcessEnd }: SubscriptionPlansPr
     if (analytics) {
       logEvent(analytics, 'purchase!');
     }
+    gtagSendEvent('/checkout');
     if (user) {
       onProcessStart();
       try {
