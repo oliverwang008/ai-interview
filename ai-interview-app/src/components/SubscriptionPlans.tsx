@@ -6,7 +6,7 @@ import { onAuthStateChanged, User } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import TermsConditions from '@/components/TermsConditions';
 import { analytics, logEvent } from '@/firebase';
-import { gtagSendEvent } from '@/lib/gtag-events';
+//import { gtagSendEvent } from '@/lib/gtag-events';
 
 interface Plan {
   name: string;
@@ -76,7 +76,7 @@ const SubscriptionPlans = ({ onProcessStart, onProcessEnd }: SubscriptionPlansPr
     if (analytics) {
       logEvent(analytics, 'purchase!');
     }
-    gtagSendEvent('/checkout');
+    //gtagSendEvent('/checkout');
     if (user) {
       onProcessStart();
       try {
@@ -165,7 +165,14 @@ const SubscriptionPlans = ({ onProcessStart, onProcessEnd }: SubscriptionPlansPr
                 ))}
               </ul>
               <div className="mt-8 text-center">
-                {user && pkg.name === 'Free' ? null : (
+                {user && pkg.name === 'Free' ? 
+                  ( <button
+                      className="bg-gray-500 text-white font-bold py-2 px-4 rounded"
+                      disabled
+                      >
+                        Already Subscribed
+                    </button> )
+                  : (
                   <button
                     className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
                     onClick={() => showTerms(pkg)}

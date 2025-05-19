@@ -16,10 +16,10 @@ const TermsConditions = () => {
       </div>
       <div>
         <p>
-          {`2. Subscription Services: Our Services, which include the generation of mock interviews based on user-provided resumes and job descriptions, are available on a subscription basis. Subscription plans may offer various features, access levels, and question generation limits as detailed in the subscription description.`}
+          {`2. Subscription Services: Our Services are available on a subscription basis and may include features such as the generation of mock interviews based on user-provided resumes and job descriptions, and the AI-powered customization of resumes based on provided job descriptions. Subscription plans may offer various features, access levels, and usage limits as detailed in the subscription description.`}
         </p>
         <p className="ml-4">
-          {`2.1 Subscription Validity: The mock interview generations granted through your subscription will remain valid until the expiry date of the subscription or until the subscription is renewed. Users are encouraged to utilize their granted interview generations prior to the expiration of the subscription to maximize the benefits of their purchase.`}
+          {`2.1 Subscription Validity: The features and functionalities granted through your subscription will remain valid until the expiry date of the subscription or until the subscription is renewed. Users are encouraged to utilize their granted features prior to the expiration of the subscription to maximize the benefits of their purchase.`}
         </p>
       </div>
       <div>
@@ -28,12 +28,24 @@ const TermsConditions = () => {
         </p>
       </div>
       <div>
-        <p>4. AI Interview Generation Functionality:</p>
+        <p>4. AI-Powered Features:</p>
         <p className="ml-4">
-          {`4.1 AI Generation Limitation: The AI interview generation functionality provided within our Services is designed to assist users in preparing for job interviews. However, it is important to understand that the questions generated through this functionality are based on AI interpretations of the provided resumes and job descriptions and do not always reflect the specific questions that may be asked in an actual interview.`}
+          {`4.1 AI Interview Generation: The AI interview generation functionality provided within our Services is designed to assist users in preparing for job interviews by generating potential interview questions based on the provided resumes and job descriptions.`}
+        </p>
+        <p className="ml-8">
+          {`4.1.1 AI Generation Limitation: It is important to understand that the questions generated through this functionality are based on AI interpretations of the provided resumes and job descriptions and do not always reflect the specific questions that may be asked in an actual interview.`}
+        </p>
+        <p className="ml-8">
+          {`4.1.2 Feedback Purpose: The questions and related content provided by the AI interview generation system are intended solely for the purpose of interview preparation. They should not be interpreted or relied upon as an accurate prediction of the specific questions that will be asked in real interviews.`}
         </p>
         <p className="ml-4">
-          {`4.2 Feedback Purpose: The questions and related content provided by the AI interview generation system are intended solely for the purpose of interview preparation. They should not be interpreted or relied upon as an accurate prediction of the specific questions that will be asked in real interviews.`}
+          {`4.2 AI Resume Customization: Our Services may also include an AI-powered feature that assists users in customizing their resumes based on the specific requirements and keywords found in the job descriptions they provide.`}
+        </p>
+        <p className="ml-8">
+          {`4.2.1 AI Customization Assistance: This feature utilizes AI algorithms to analyze the job description and suggest potential modifications to the user's resume to better align with the stated requirements and increase its relevance to the specific job application.`}
+        </p>
+        <p className="ml-8">
+          {`4.2.2 User Responsibility: While the AI resume customization feature is designed to provide helpful suggestions, users are ultimately responsible for reviewing and approving all changes made to their resumes. We do not guarantee that using the suggested customizations will result in a successful job application or interview.`}
         </p>
       </div>
       <div>

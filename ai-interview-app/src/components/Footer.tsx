@@ -21,7 +21,7 @@ const Footer: React.FC = () => {
             </p>
           </div>
           <div className="flex flex-col md:flex-row justify-center items-center space-y-2 md:space-y-0 md:space-x-4">
-            <Link href="https://www.facebook.com/profile.php?id=61575158439863" className="text-blue-500 hover:underline">
+            <Link href="/about-us" className="text-blue-500 hover:underline">
               About Us
             </Link>
             <span className="hidden md:inline">|</span>

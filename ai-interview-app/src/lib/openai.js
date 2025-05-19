@@ -68,11 +68,11 @@ export async function generateInterviewQuestions(resumeContent, companyName, ind
  * Generates interview questions based on a given resume (PDF URL).
  * @param {string} resumeContent - The content of the resume PDF.
  * @param {string} companyName
- * @param {string | null} industry
+ * @param {string | null} jobTitle
  * @param {string} jobDescription
  * @returns {Promise<string>} - A list of generated interview questions.
  */
-export async function reformatResume(resumeContent, companyName, industry, jobDescription) {
+export async function reformatResume(resumeContent, companyName, jobTitle, jobDescription) {
   const apiKey = process.env.NEXT_PUBLIC_OPENAI_API_KEY; // Securely store your API key
   const apiUrl = 'https://api.openai.com/v1/chat/completions'; // Or other endpoint
 
@@ -119,7 +119,7 @@ export async function reformatResume(resumeContent, companyName, industry, jobDe
                       ***Response Format***\n
                       - Only include the complete HTML content in your response.\n
                       - Start the response with \`<!DOCTYPE html>\` and end the response with \`</html>\`.\n
-                      ***Industry:*** ${industry}\n
+                      ***Job Title:*** ${jobTitle}\n
                       ***CompanyName:*** ${companyName}\n
                       ***Job Description:***\n
                       ${jobDescription}\n
@@ -129,6 +129,91 @@ export async function reformatResume(resumeContent, companyName, industry, jobDe
         ],
         temperature: 0.2,
         //max_tokens: 150,
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`OpenAI API request failed: ${response.status} ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    console.log(data);
+    return data['choices'][0]['message']['content'];
+  } catch (error) {
+    console.error('Error calling OpenAI API:', error);
+    throw error;
+  }
+}
+
+/**
+ * Generates interview questions based on a given resume (PDF URL).
+ * @param {string} resumeContent - The content of the resume PDF.
+ * @param {string} companyName
+ * @param {string | null} jobTitle
+ * @param {string} jobDescription
+ * @returns {Promise<string>} - A list of generated interview questions.
+ */
+export async function generateCoverLetter(resumeContent, companyName, jobTitle, jobDescription) {
+  const apiKey = process.env.NEXT_PUBLIC_OPENAI_API_KEY; // Securely store your API key
+  const apiUrl = 'https://api.openai.com/v1/chat/completions'; // Or other endpoint
+
+  if (!apiKey) {
+    throw new Error('OPENAI_API_KEY is not set in environment variables.');
+  }
+
+  try {
+    const response = await fetch(apiUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: `system`,
+            content: `You are an expert cover letter writer specializing in crafting compelling and tailored cover letters for job applications. Your goal is to generate a well-structured HTML cover letter that highlights the candidate's qualifications and enthusiasm for the specific role and company.`,
+          },
+          {
+            role: `user`,
+            content: `Please generate an HTML cover letter for a job application, highly tailored to the following job description and the provided resume content. The cover letter should express strong interest in the position at the specified company and clearly articulate how the candidate's skills and experience align with the job requirements.\n
+                      
+                      ***Key Elements to Include***
+                      - A title "Application for ${jobTitle}" that is in bold, put one line of extra space beneath title and above salutation.
+                      - A professional and courteous salutation addressing the hiring manager if the name is provided in the job description, otherwise use a general salutation (e.g., "Dear Hiring Team").
+                      - A strong opening paragraph that clearly states the position being applied for and how the candidate learned about the opportunity.
+                      - Multiple body paragraphs that highlight specific skills and experiences from the "resume content" that directly match the requirements and keywords mentioned in the "job description". Quantifiable achievements are highly encouraged.
+                      - Express enthusiasm for the company ("CompanyName") and the "jobTitle", referencing any relevant understanding or interest.
+                      - A concluding paragraph that reiterates interest in the position and expresses eagerness for an interview.
+                      - A professional closing (e.g., "Sincerely," "Best regards,").
+                      - The candidate's name.
+
+                      ***HTML Structure and Basic Styling***
+                      - Use semantic HTML5 elements (e.g., '<p>', '<div>').
+                      - Keep the styling minimal and inline for potential email compatibility (if the user intends to copy-paste).
+                      - Use a clean, readable sans-serif font (e.g., Arial, Helvetica, sans-serif) as the default.
+                      - Ensure proper paragraph breaks for readability.
+
+                      ***Content Tailoring***\n
+                      - Analyze the "job description" to identify the most important qualifications and responsibilities.
+                      - Review the "resume content" and select the most relevant experiences and skills to showcase.
+                      - Rephrase accomplishments to directly address the needs outlined in the "job description".
+                      - Demonstrate an understanding of how the candidate can contribute to "CompanyName".
+
+                      ***Response Format***\n
+                      - Only include the complete HTML content in your response.\n
+                      - Start the response with \`<!DOCTYPE html>\` and end the response with \`</html>\`.\n
+                      ***Job Title:*** ${jobTitle}\n
+                      ***CompanyName:*** ${companyName}\n
+                      ***Job Description:***\n
+                      ${jobDescription}\n
+                      ***Resume Content:***\n
+                      ${resumeContent}`,
+          },
+        ],
+        temperature: 0.3,
+        // max_tokens: 1000, // Adjust as needed
       }),
     });
 

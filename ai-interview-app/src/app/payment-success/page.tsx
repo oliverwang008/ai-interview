@@ -101,10 +101,16 @@ const PaymentSuccessContent: React.FC = () => {
             
             <div className="mt-8">
                 <button
-                onClick={() => window.location.href = "/interview-information"} //redirect to home page.
-                className="bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-full shadow-md transition-colors duration-300"
+                onClick={() => window.location.href = "/interview-information"}
+                className="bg-green-600 hover:bg-green-700 mb-3 text-white font-semibold py-3 px-6 rounded-full shadow-md transition-colors duration-300"
                 >
                 Start Interview
+                </button>
+                <button
+                onClick={() => window.location.href = "/resume-information"}
+                className="bg-blue-600 hover:bg-blue-700 mt-3 text-white font-semibold py-3 px-6 rounded-full shadow-md transition-colors duration-300"
+                >
+                Tailor My Resume
                 </button>
             </div>
         </div>

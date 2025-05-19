@@ -5,20 +5,13 @@ import { collection, addDoc, setDoc, doc, getFirestore, getDocs, where, query, u
 import { getAuth, onAuthStateChanged, User } from 'firebase/auth';
 import { deleteObject, getDownloadURL, getStorage, listAll, ref, uploadBytesResumable } from 'firebase/storage';
 import { useRouter } from 'next/navigation';
-import Select from 'react-select';
 import FileUploadButton from '@/components/FileUploadButton';
 import Loading from '@/components/Loading';
 import { analytics, logEvent } from '@/firebase';
 import PrivacyPolicy from '@/components/PrivacyPolicy';
 import { extractTextFromPDF } from '@/lib/pdfToText';
-import { reformatResume } from '@/lib/openai';
+import { generateCoverLetter, reformatResume } from '@/lib/openai';
 import { fetchUserExpiry, fetchUserPremium } from '@/lib/userData';
-import Link from 'next/link';
-
-interface IndustryOption {
-    value: string;
-    label: string;
-}
 
 interface PdfDocument {
     id: string;
@@ -30,25 +23,12 @@ const auth = getAuth();
 const storage = getStorage();
 const db = getFirestore();
 
-const industries: IndustryOption[] = [
-  { value: 'technology', label: 'Technology' },
-  { value: 'finance', label: 'Finance' },
-  { value: 'healthcare', label: 'Healthcare' },
-  { value: 'education', label: 'Education' },
-  { value: 'manufacturing', label: 'Manufacturing' },
-  { value: 'retail', label: 'Retail' },
-  { value: 'hospitality', label: 'Hospitality' },
-  { value: 'construction', label: 'Construction' },
-  { value: 'agriculture', label: 'Agriculture' },
-  { value: 'energy', label: 'Energy' },
-  // Add more industries as needed
-];
-
 const ResumeInformation: React.FC = () => {
-    const [selectedIndustry, setSelectedIndustry] = useState<IndustryOption | null>(null);
+    const [jobTitle, setJobTitle] = useState('');
     const [isClient, setIsClient] = useState(false);
     const [companyName, setCompanyName] = useState('');
     const [jobDescription, setJobDescription] = useState('');
+    const [outputOption, setOutputOption] = useState('');
     const [loading, setLoading] = useState(false);
     const [user, setUser] = useState<User | null>(null);
     const [userPremium, setUserPremium] = useState(false);
@@ -59,11 +39,12 @@ const ResumeInformation: React.FC = () => {
     const [fileLoading, setFileLoading] = useState(false);
     const [agreePrivacy, setAgreePrivacy] = useState(false);
     const [companyError, setCompanyError] = useState('');
+    const [jobTitleError, setJobTitleError] = useState('');
     const [jobDescError, setJobDescError] = useState('');
     const [resumeError, setResumeError] = useState('');
     const [privacyError, setPrivacyError] = useState('');
+    const [outputError, setOutputError] = useState('');
     const [isDialogOpen, setIsDialogOpen] = useState(false);
-    const [premiumError, setPremiumError] = useState(false);
 
     useEffect(() => {
         setIsClient(true);
@@ -75,7 +56,6 @@ const ResumeInformation: React.FC = () => {
             setUser(currentUser);
             
         });
-        
         return () => unsubscribe();
         }
     }, []);
@@ -96,61 +76,80 @@ const ResumeInformation: React.FC = () => {
         if (analytics) {
             logEvent(analytics, 'generate_resume');
         }
-        if (userPremium && (userExpiry > Date.now())) {
-            setLoading(true);
-            let generatedResume = '';
-            let industryValue = '';
-            let resumeContentValue = '';
-            try {
-                if (!companyName || !pdfDocuments.length || !jobDescription || !agreePrivacy ) {
-                    if (!companyName) {
-                        setCompanyError('Please provide company name');
-                    } else {
-                        setCompanyError('');
-                    }
-                    if (pdfDocuments.length <= 0) {
-                        setResumeError('Please upload your resume for enhancement');
-                    } else {
-                        setResumeError('');
-                    }
-                    if (!jobDescription) {
-                        setJobDescError('Please provide job description');
-                    } else {
-                        setJobDescError('');
-                    }
-                    if (!agreePrivacy) {
-                        setPrivacyError('Please check the privacy policy to proceed');
-                    } else {
-                        setPrivacyError('');
-                    }
-                    return;
+        try {
+            if (!companyName || !pdfDocuments.length || !jobDescription || !agreePrivacy || !outputOption || !jobTitle) {
+                if (!companyName) {
+                    setCompanyError('Please provide company name');
                 } else {
-                    if (selectedIndustry) {
-                        industryValue = selectedIndustry.value;
-                    }
-                    if (resumeUrl) {
-                        resumeContentValue = resumeContentValue = await extractTextFromPDF(resumeUrl);;
-                    }
-                    generatedResume = await reformatResume(resumeContentValue, companyName, industryValue, jobDescription);
-
+                    setCompanyError('');
                 }
+                if (!jobTitle) {
+                    setJobTitleError('Please provide job title');
+                } else {
+                    setJobTitleError('');
+                }
+                if (pdfDocuments.length <= 0) {
+                    setResumeError('Please upload your resume for enhancement');
+                } else {
+                    setResumeError('');
+                }
+                if (!jobDescription) {
+                    setJobDescError('Please provide job description');
+                } else {
+                    setJobDescError('');
+                }
+                if (!agreePrivacy) {
+                    setPrivacyError('Please check the privacy policy to proceed');
+                } else {
+                    setPrivacyError('');
+                }
+                if (!outputOption) {
+                    setOutputError('Please select an output option');
+                } else {
+                    setOutputError('');
+                }
+                return;
+            } else {
+                let generatedCoverLetter = '';
+                let resumeContentValue = '';
+                setLoading(true);
+                if (resumeUrl) {
+                    resumeContentValue = resumeContentValue = await extractTextFromPDF(resumeUrl);;
+                }
+                generatedCoverLetter = await generateCoverLetter(resumeContentValue, companyName, jobTitle, jobDescription);
                 if (user && (resumeUrl || jobDescription)) {
-                    await setDoc(doc(db, "resume", user.uid), {
-                        "industry": selectedIndustry? selectedIndustry.value : '',
+                    await setDoc(doc(db, "coverLetter", user.uid), {
+                        "jobTitle": jobTitle,
                         "companyName": companyName,
                         "jobDescription": jobDescription,
-                        "resume": generatedResume,
+                        "coverLetter": generatedCoverLetter,
                         "timestamp": new Date(),
                     });
                 }
-                router.push('/resume-builder')
-            } catch (error) {
-                console.error('Error submit:', error);
-            } finally {
-                setLoading(false);
+                if (outputOption === 'Yes') {
+                    let generatedResume = '';
+                    generatedResume = await reformatResume(resumeContentValue, companyName, jobTitle, jobDescription);
+                    
+                    if (user && (resumeUrl || jobDescription)) {
+                        await setDoc(doc(db, "resume", user.uid), {
+                            "jobTitle": jobTitle,
+                            "companyName": companyName,
+                            "jobDescription": jobDescription,
+                            "resume": generatedResume,
+                            "timestamp": new Date(),
+                        });
+                    }
+                    
+                }
+                
+
             }
-        } else {
-            setPremiumError(true);
+            router.push('/resume-builder')
+            
+        } catch (error) {
+            console.error('Error submit:', error);
+        } finally {
+            //setLoading(false);
         }
     };
     
@@ -265,7 +264,7 @@ const ResumeInformation: React.FC = () => {
     }
 
     if (loading) {
-        return <Loading message="Enhancing your resume... this might take a minute or two, please do not refresh or close your browser" />;
+        return <Loading message="Working on your documents... this might take a minute or two, please do not refresh or close your browser" />;
     }
 
     const handleCloseDialog = () => {
@@ -292,14 +291,16 @@ const ResumeInformation: React.FC = () => {
                 {companyError && (<p className="text-red-500">{companyError}</p>)}
             </div>
             <div className="pb-3">
-                <label className="block text-m font-medium text-gray-700">Industry (Optional)</label>
-                <Select
-                    value={selectedIndustry}
-                    onChange={(option) => setSelectedIndustry(option)}
-                    options={industries}
-                    isSearchable
-                    placeholder="Select Industry"
+                <label className="block text-m font-medium text-gray-700">Job Title{<span style={{ color: 'red' }}> *</span>}</label>
+                <input
+                    type="text"
+                    value={jobTitle}
+                    onChange={(e) => setJobTitle(e.target.value)}
+                    className="mt-1 block w-full rounded-md border p-2 focus:border-indigo-500 focus:ring-indigo-500"
+                    style={{ borderColor: '#D3D3D3', backgroundColor: 'white' }}
+                    required
                 />
+                {jobTitleError && (<p className="text-red-500">{jobTitleError}</p>)}
             </div>
             <div className="mb-3">
                 <label className="block text-m font-medium text-gray-700">Job Description{<span style={{ color: 'red' }}> *</span>}</label>
@@ -334,6 +335,28 @@ const ResumeInformation: React.FC = () => {
                 </div>
             )}
             {resumeError && (<p className="text-red-500">{resumeError}</p>)}
+            <div className="pb-3 mt-3">
+                <label className="block text-m font-medium text-gray-700">Output Options</label>
+                <select
+                    value={outputOption}
+                    onChange={(e) => setOutputOption(e.target.value)} // Set string value directly
+                    className="mt-1 block w-full rounded-md border p-2 focus:border-indigo-500 focus:ring-indigo-500"
+                    style={{ borderColor: '#D3D3D3', backgroundColor: 'white' }}
+                    >
+                    <option value=''>Select Output</option>
+                    {userPremium && (userExpiry > Date.now()) ? (
+                        <>
+                        <option value='Yes'>Cover Letter and Resume</option>
+                        </>
+                    ) : (
+                        <>
+                        <option value='No'>Cover Letter Only (Free)</option>
+                        <option value='Yes' disabled>Cover Letter and Resume (Premium Only)</option>
+                        </>
+                    )}
+                </select>
+            </div>
+            {outputError && (<p className="text-red-500">{outputError}</p>)}
             <div className="flex items-center mb-5 mt-5">
                 <input
                 type="checkbox"
@@ -354,11 +377,9 @@ const ResumeInformation: React.FC = () => {
                 </label>
             </div>
             {privacyError && (<p className="text-red-500">{privacyError}</p>)}
-            {user && (
-                fileLoading || premiumError? (
+            {fileLoading ? (
                     <div>
                         <button
-                            onClick={handleSubmit}
                             disabled
                             className="w-full bg-gray-500 text-white font-bold py-2 px-4 rounded mt-5"
                         >
@@ -377,18 +398,6 @@ const ResumeInformation: React.FC = () => {
                     </button>
                 </div>
                 )  
-            )}
-            {premiumError ? 
-                (
-                <p className="text-gray-700 mt-2">
-                    Ready to see the enhanced resume tailored for your dream job?{' '}
-                    <Link href="/pricing" className="text-blue-600 hover:underline">
-                    Unlock Premium
-                    </Link>{' '}
-                </p>
-                ):(
-                null
-                )
             }
 
             {isDialogOpen && (

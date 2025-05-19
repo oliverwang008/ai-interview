@@ -23,3 +23,26 @@ export async function getResumeContent(uid: string) {
     return null;
   }
 }
+
+export async function getCoverLetterName(uid: string) {
+  const coverLetterDocRef = doc(db, 'coverLetter', uid);
+  const coverLetterDocSnap = await getDoc(coverLetterDocRef);
+  if (coverLetterDocSnap.exists()) {
+    return coverLetterDocSnap.data().companyName;
+  } else {
+    console.log('coverLetterName not found.');
+    return null;
+  }
+}
+
+export async function getCoverLetterContent(uid: string) {
+  const coverLetterDocRef = doc(db, 'coverLetter', uid);
+  const coverLetterDocSnap = await getDoc(coverLetterDocRef);
+  if (coverLetterDocSnap.exists()) {
+    
+    return coverLetterDocSnap.data().coverLetter;
+  } else {
+    console.log('coverLetter document not found.');
+    return null;
+  }
+}

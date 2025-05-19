@@ -1,10 +1,18 @@
 'use client'
 import React from 'react';
 import { useRouter } from 'next/navigation';
+import { analytics, logEvent } from '@/firebase';
 
 const ResumeEnhancementLandingPage: React.FC = () => {
 
   const router = useRouter();
+
+  const enhanceResume = () => {
+      if (analytics) {
+          logEvent(analytics, 'another_interview');
+      }
+      router.push('/resume-information')
+  }
 
   return (
     <div className="flex flex-col items-center p-8 space-y-16">
@@ -16,7 +24,7 @@ const ResumeEnhancementLandingPage: React.FC = () => {
           Tired of spending hours customizing your resume for every opportunity?
           Instantly tailor your resume for different job applications with the power of AI. Make every application stand out — without the extra work.
         </p>
-        <button onClick={() => router.push('/resume-information')} className="mt-6 px-6 py-3 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700">
+        <button onClick={enhanceResume} className="mt-6 px-6 py-3 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700">
           Enhance My Resume
         </button>
       </section>
@@ -67,7 +75,7 @@ const ResumeEnhancementLandingPage: React.FC = () => {
         <p className="text-lg text-gray-600">
           Stop wasting time rewriting resumes. Let our AI enhance and tailor your resume for every opportunity — faster, smarter, and effortlessly.
         </p>
-        <button onClick={() => router.push('/resume-information')} className="px-8 py-4 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700">
+        <button onClick={enhanceResume} className="px-8 py-4 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700">
           Start Enhancing Now
         </button>
       </section>
