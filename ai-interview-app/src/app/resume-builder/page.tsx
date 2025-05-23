@@ -1,7 +1,7 @@
 'use client'
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { auth } from '@/firebase';
+import { auth, analytics, logEvent } from '@/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { getCoverLetterContent, getResumeContent, getResumeName } from '@/lib/resumeData';
 import { fetchUserExpiry, fetchUserPremium } from '@/lib/userData';
@@ -69,6 +69,9 @@ const DownloadableResume: React.FC = () => {
     }
 
     const handleDownloadPdfCoverLetter = async () => {
+        if (analytics) {
+            logEvent(analytics, 'download_pdf_coverletter');
+        }
         setIsDownloading(true);
         let html = '';
         if(user) {
@@ -103,6 +106,9 @@ const DownloadableResume: React.FC = () => {
     };
 
     const handleDownloadWordCoverLetter = async () => {
+        if (analytics) {
+            logEvent(analytics, 'download_word_coverletter');
+        }
         setIsDownloading(true);
         let html = '';
         if(user) {
@@ -137,6 +143,9 @@ const DownloadableResume: React.FC = () => {
     };
       
     const handleDownloadPdfResume = async () => {
+        if (analytics) {
+            logEvent(analytics, 'download_pdf_resume');
+        }
         setIsDownloading(true);
         let html = '';
         if(user) {
@@ -171,6 +180,9 @@ const DownloadableResume: React.FC = () => {
     };
 
     const handleDownloadWordResume = async () => {
+        if (analytics) {
+            logEvent(analytics, 'download_word_resume');
+        }
         setIsDownloading(true);
         let html = '';
         if(user) {

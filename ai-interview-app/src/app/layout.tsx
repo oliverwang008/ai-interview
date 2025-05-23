@@ -86,7 +86,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                     ? (<Link href="/interview-ready" className={pathname === "/interview-information" || pathname === "/interview-ready" ? "text-yellow-300" : "text-white"}><b>{hasInterview ? "Mock Interview" : "Start Interview"}</b></Link>)
                     : (<Link href="/login" className="text-white"><b>Start Interview</b></Link>)}
               {user 
-                    ? (<Link href="/resume-home" className={pathname === "/resume-information" || pathname === "/resume-builder" || pathname === "/resume-home" ? "text-yellow-300" : "text-white"}><b>Enhance Resume</b></Link>)
+                    ? (<Link href="/ai-resume" className={pathname === "/resume-information" || pathname === "/resume-builder" || pathname === "/ai-resume" ? "text-yellow-300" : "text-white"}><b>Enhance Resume</b></Link>)
                     : (<Link href="/login" className="text-white"><b>Enhance Resume</b></Link>)}
               <Link href="/pricing" className={pathname === "/pricing" ? "text-yellow-300" : "text-white"}><b>Pricing</b></Link>
               {user && <Link href="/profile" className={pathname === "/profile" ? "text-yellow-300" : "text-white"}><b>Profile</b></Link>}
@@ -139,7 +139,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                     ? (<Link href="/interview-ready" onClick={toggleDrawer} className={pathname === "/interview-information" || pathname === "/interview-ready" ? "text-yellow-300" : "text-white"}><b>{hasInterview ? "Mock Interview" : "Start Interview"}</b></Link>)
                     : (<Link href="/login" onClick={toggleDrawer} className="text-white"><b>Start Interview</b></Link>)}
                   {user 
-                    ? (<Link href="/resume-home" onClick={toggleDrawer} className={pathname === "/resume-home" || pathname === "/resume-information" || pathname === "/resume-builder" ? "text-yellow-300" : "text-white"}><b>Enhance Resume</b></Link>)
+                    ? (<Link href="/ai-resume" onClick={toggleDrawer} className={pathname === "/ai-resume" || pathname === "/resume-information" || pathname === "/resume-builder" ? "text-yellow-300" : "text-white"}><b>Enhance Resume</b></Link>)
                     : (<Link href="/login" onClick={toggleDrawer} className="text-white"><b>Enhance Resume</b></Link>)}
                   <Link href="/pricing" onClick={toggleDrawer} className={pathname === "/pricing" ? "text-yellow-300" : "text-white"}><b>Pricing</b></Link>
                   {user && <Link href="/profile" onClick={toggleDrawer} className={pathname === "/profile" ? "text-yellow-300" : 'text-white'}><b>Profile</b></Link>}
