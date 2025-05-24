@@ -9,7 +9,7 @@ const ResumeEnhancementLandingPage: React.FC = () => {
 
   const enhanceResume = () => {
       if (analytics) {
-          logEvent(analytics, 'another_interview');
+          logEvent(analytics, 'tryit_resume');
       }
       router.push('/resume-information')
   }

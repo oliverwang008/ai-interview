@@ -99,7 +99,7 @@ const DownloadableResume: React.FC = () => {
 
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'resume-aiofferme.pdf';
+        a.download = 'coverletter-aiofferme.pdf';
         a.click();
         window.URL.revokeObjectURL(url);
         setIsDownloading(false);
@@ -136,7 +136,7 @@ const DownloadableResume: React.FC = () => {
 
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'resume-aiofferme.docx';
+        a.download = 'coverletter-aiofferme.docx';
         a.click();
         window.URL.revokeObjectURL(url);
         setIsDownloading(false);

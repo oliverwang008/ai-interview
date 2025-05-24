@@ -13,7 +13,7 @@ const InterviewHomePage: React.FC = () => {
 
   useEffect(() => {
     if (analytics) {
-      logEvent(analytics, 'homepage_view');
+      logEvent(analytics, 'homepage_view_interview');
     }
   }, []);
 
@@ -29,7 +29,7 @@ const InterviewHomePage: React.FC = () => {
 
   const tryIt = () => {
     if (analytics) {
-      logEvent(analytics, 'try_it_interview');
+      logEvent(analytics, 'tryit_interview');
     }
     if (user) {
       router.push('/interview-ready');

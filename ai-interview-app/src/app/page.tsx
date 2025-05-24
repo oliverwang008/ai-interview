@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { FaRobot, FaCheckCircle, FaUsers, FaLightbulb } from 'react-icons/fa'; // Example icons
+import { FaRobot, FaCheckCircle, FaUsers, FaLightbulb, FaFileAlt } from 'react-icons/fa';
 import { onAuthStateChanged, User } from '@firebase/auth';
 import { auth } from '@/firebase';
 import { analytics, logEvent } from '@/firebase';
@@ -19,52 +19,84 @@ const HomePage: React.FC = () => {
 
   useEffect(() => {
     if (auth) {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
         setUser(currentUser);
-    });
-    
-    return () => unsubscribe();
+      });
+
+      return () => unsubscribe();
     }
   }, []);
 
-  const tryIt = () => {
+  const goToResume = () => {
     if (analytics) {
-      logEvent(analytics, 'try_it');
+      logEvent(analytics, 'home_enhance_resume');
     }
-    if (user) {
-      router.push('/interview-ready');
-    } else {
-      router.push('/login');
+    router.push('/resume-information');
+  };
+
+  const goToInterview = () => {
+    if (analytics) {
+      logEvent(analytics, 'home_mock_interview');
     }
-  }
+    router.push('/interview-ready');
+  };
+
+  const goToLogin = () => {
+    if (analytics) {
+      logEvent(analytics, 'tryit_login');
+    }
+    router.push('/login');
+  };
 
   return (
     <div className="bg-gradient-to-br from-blue-100 to-purple-100 min-h-screen flex flex-col">
       <header className="p-6 flex justify-between items-center">
-        <h1 className="text-2xl font-bold text-gray-800" hidden>AI Interview Practice</h1>
+        <h1 className="text-2xl font-bold text-gray-800" hidden>AI Resume + Interview Assistant</h1>
       </header>
 
       <main className="flex-grow flex items-center justify-center p-8">
         <div className="max-w-4xl text-center">
           <h1 className="text-4xl font-extrabold text-gray-900 mb-6">
-            Ace Your Interviews with AI-Powered Mock Practice
+            Power Your Entire Job Application with AI
           </h1>
           <p className="text-lg text-gray-700 mb-8">
-            AIOffer.me provides personalized mock interviews based on your resume and job descriptions, helping you prepare like never before.
+            From resume enhancement to mock interviews, AIOffer.me helps you tailor applications and practice with confidence — all powered by AI.
           </p>
-          <button
-            onClick={tryIt} // Replace with your function page route
-            className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-full text-lg transition duration-300"
-          >
-            Try It Free!
-          </button>
+          {user ? (
+            <div className="flex flex-col md:flex-row justify-center gap-4">
+              <button
+                onClick={goToResume}
+                className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-full text-lg transition duration-300"
+              >
+                Enhance My Resume
+              </button>
+              <button
+                onClick={goToInterview}
+                className="bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-full text-lg transition duration-300"
+              >
+                Start Mock Interview
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={goToLogin}
+              className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-full text-lg transition duration-300"
+            >
+              Try It Free!
+            </button>
+          )}
         </div>
       </main>
 
       <section className="bg-white py-16">
         <div className="max-w-6xl mx-auto px-4">
           <h2 className="text-3xl font-semibold text-center text-gray-800 mb-12">How It Works</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div className="text-center">
+              <FaFileAlt className="text-4xl text-yellow-600 mb-4 mx-auto" />
+              <h3 className="text-xl font-semibold text-gray-800 mb-2">AI Resume Tailoring</h3>
+              <p className="text-gray-600">Upload your resume and job descriptions to instantly receive tailored versions — ready to send.</p>
+            </div>
             <div className="text-center">
               <FaRobot className="text-4xl text-blue-600 mb-4 mx-auto" />
               <h3 className="text-xl font-semibold text-gray-800 mb-2">Your Exclusive AI Interviewer</h3>
@@ -88,12 +120,12 @@ const HomePage: React.FC = () => {
         <div className="max-w-6xl mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
             <div>
-              <h2 className="text-3xl font-semibold text-gray-800 mb-6">Unlock Your Interview Potential</h2>
+              <h2 className="text-3xl font-semibold text-gray-800 mb-6">End-to-End Support for Your Job Hunt</h2>
               <p className="text-lg text-gray-700 mb-8">
-                With AIOffer.me, you will gain the confidence and skills needed to excel in your next interview. Start practicing today!
+                {"Whether you're applying for your first job or your next big leap, AIOffer.me enhances your resume and prepares you for interviews — all in one place."}
               </p>
               <button
-                onClick={() => router.push('/pricing')} // Replace with your pricing page route
+                onClick={() => router.push('/pricing')}
                 className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-full text-lg transition duration-300"
               >
                 View Pricing
