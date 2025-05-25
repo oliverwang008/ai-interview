@@ -111,7 +111,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </nav>
         {user && (
           <div style={{ padding: '10px', backgroundColor: '#e0e0e0'}} className="text-black">
-            {user.email && <div>Welcome, {user.email}, 🎯 Get AI-powered interview prep and land your dream job! 💼✨</div>}
+            {user.email && <div>Welcome, {user.email}, 🎯 Get AI-powered resume enhancement and interview prep to land your dream job! 💼✨</div>}
           </div>
         )}
 

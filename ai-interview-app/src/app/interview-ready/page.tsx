@@ -31,29 +31,21 @@ const InterviewReady: React.FC = () => {
 
     useEffect(() => {
         if (!user) return;
-        const fetchInterview = async () => {
+        const fetchInterviewAndPremium = async () => {
             try {
                 setLoading(true);
                 setCompanyName(await getCompanyName(user.uid));
+                setUserPremium(await fetchUserPremium(user.uid));
+                if (await fetchUserExpiry(user.uid)) {
+                    setUserExpiry(await fetchUserExpiry(user.uid));
+                }
             } catch (error) {
                 console.error('Error fetching QAs:', error);
             } finally {
                 setLoading(false);
             }
         };
-        fetchInterview();
-    }, [user]);
-
-    useEffect(() => {
-        const setPremium = async () => {
-            if(user) {
-                setUserPremium(await fetchUserPremium(user.uid));
-                if (await fetchUserExpiry(user.uid)) {
-                    setUserExpiry(await fetchUserExpiry(user.uid));
-                }
-            }
-        }
-        setPremium();
+        fetchInterviewAndPremium();
     }, [user]);
     
 

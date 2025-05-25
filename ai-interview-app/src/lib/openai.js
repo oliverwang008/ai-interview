@@ -6,11 +6,11 @@ GlobalWorkerOptions.workerSrc = "/pdf.worker.mjs";
  * Generates interview questions based on a given resume (PDF URL).
  * @param {string} resumeContent - The URL of the resume PDF.
  * @param {string} companyName
- * @param {string | null} industry
+ * @param {string} jobTitle
  * @param {string} jobDescription
  * @returns {Promise<string>} - A list of generated interview questions.
  */
-export async function generateInterviewQuestions(resumeContent, companyName, industry, jobDescription, questionNumber) {
+export async function generateInterviewQuestions(resumeContent, companyName, jobTitle, jobDescription, questionNumber) {
   const apiKey = process.env.NEXT_PUBLIC_OPENAI_API_KEY; // Securely store your API key
   const apiUrl = 'https://api.openai.com/v1/chat/completions'; // Or other endpoint
 
@@ -38,7 +38,7 @@ export async function generateInterviewQuestions(resumeContent, companyName, ind
                                     - Incorporate questions that directly address the requirements listed in the job description (if provided).\n
                                     - Formulate questions that delve into the candidate's past experiences as outlined in their resume (if provided).\n\n
                                   6. **Contextual Information:**\n
-                                    - Industry: ${industry ? industry : 'N/A'}\n
+                                    - Job Title: ${jobTitle ? jobTitle : 'N/A'}\n
                                     - Company: ${companyName !== '' ? companyName : 'N/A'}\n
                                     - Job Description: ${jobDescription !== '' ? jobDescription : 'N/A'}\n
                                     - resume content: \n${resumeContent}\n

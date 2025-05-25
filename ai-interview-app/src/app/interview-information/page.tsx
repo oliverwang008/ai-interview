@@ -6,7 +6,6 @@ import { getAuth, onAuthStateChanged, User } from 'firebase/auth';
 import { deleteObject, getDownloadURL, getStorage, listAll, ref, uploadBytesResumable } from 'firebase/storage';
 import { extractTextFromPDF } from '@/lib/pdfToText'; // Adjust path
 import { useRouter } from 'next/navigation';
-import Select from 'react-select';
 import FileUploadButton from '@/components/FileUploadButton';
 import Loading from '@/components/Loading';
 import { fetchUserExpiry,  fetchUserPremium } from '@/lib/userData';
@@ -14,10 +13,6 @@ import { analytics, logEvent } from '@/firebase';
 import PrivacyPolicy from '@/components/PrivacyPolicy';
 import { generateInterviewQuestions } from '@/lib/openai';
 
-interface IndustryOption {
-    value: string;
-    label: string;
-}
 
 interface PdfDocument {
     id: string;
@@ -29,22 +24,8 @@ const auth = getAuth();
 const storage = getStorage();
 const db = getFirestore();
 
-const industries: IndustryOption[] = [
-  { value: 'technology', label: 'Technology' },
-  { value: 'finance', label: 'Finance' },
-  { value: 'healthcare', label: 'Healthcare' },
-  { value: 'education', label: 'Education' },
-  { value: 'manufacturing', label: 'Manufacturing' },
-  { value: 'retail', label: 'Retail' },
-  { value: 'hospitality', label: 'Hospitality' },
-  { value: 'construction', label: 'Construction' },
-  { value: 'agriculture', label: 'Agriculture' },
-  { value: 'energy', label: 'Energy' },
-  // Add more industries as needed
-];
-
 const InterviewInformation: React.FC = () => {
-    const [selectedIndustry, setSelectedIndustry] = useState<IndustryOption | null>(null);
+    const [jobTitle, setJobTitle] = useState('');
     const [isClient, setIsClient] = useState(false);
     const [companyName, setCompanyName] = useState('');
     const [jobDescription, setJobDescription] = useState('');
@@ -59,6 +40,7 @@ const InterviewInformation: React.FC = () => {
     const [fileLoading, setFileLoading] = useState(false);
     const [agreePrivacy, setAgreePrivacy] = useState(false);
     const [companyError, setCompanyError] = useState('');
+    const [jobTitleError, setJobTitleError] = useState('');
     const [resumeError, setResumeError] = useState('');
     const [questionError, setQuestionError] = useState('');
     const [privacyError, setPrivacyError] = useState('');
@@ -97,14 +79,18 @@ const InterviewInformation: React.FC = () => {
         }
         setLoading(true);
         let generatedQuestions = '';
-        let industryValue = '';
         let resumeContentValue = '';
         try {
-            if (!companyName || (pdfDocuments.length <= 0 && !jobDescription) || questionNumber == "" || !agreePrivacy) {
+            if (!companyName || !jobTitle || (pdfDocuments.length <= 0 && !jobDescription) || questionNumber == "" || !agreePrivacy) {
                 if (!companyName) {
                     setCompanyError('Please provide company name');
                 } else {
                     setCompanyError('');
+                }
+                if (!jobTitle) {
+                    setJobTitleError('Please provide job tilte');
+                } else {
+                    setJobTitleError('');
                 }
                 if (pdfDocuments.length <= 0 && !jobDescription) {
                     setResumeError('Please either input the job description or upload your resume');
@@ -123,17 +109,14 @@ const InterviewInformation: React.FC = () => {
                 }
                 return;
             } else {
-                if (selectedIndustry) {
-                    industryValue = selectedIndustry.value;
-                }
                 if (resumeUrl) {
                     resumeContentValue = await extractTextFromPDF(resumeUrl);
                 }
-                generatedQuestions = await generateInterviewQuestions(resumeContentValue, companyName, industryValue, jobDescription, questionNumber);
+                generatedQuestions = await generateInterviewQuestions(resumeContentValue, companyName, jobTitle, jobDescription, questionNumber);
             }
             if (user && (resumeUrl || jobDescription)) {
                 await setDoc(doc(db, "questions", user.uid), {
-                    "industry": selectedIndustry? selectedIndustry.value : '',
+                    "jobTitle": jobTitle? jobTitle : '',
                     "companyName": companyName,
                     "questionNumber": questionNumber,
                     "jobDescription": jobDescription,
@@ -145,7 +128,7 @@ const InterviewInformation: React.FC = () => {
         } catch (error) {
             console.error('Error submit:', error);
         } finally {
-            setLoading(false);
+            //setLoading(false);
         }
     };
     
@@ -286,15 +269,17 @@ const InterviewInformation: React.FC = () => {
                 {companyError && (<p className="text-red-500">{companyError}</p>)}
             </div>
             <div className="pb-3">
-                <label className="block text-m font-medium text-gray-700">Industry (Optional)</label>
-                <Select
-                    value={selectedIndustry}
-                    onChange={(option) => setSelectedIndustry(option)}
-                    options={industries}
-                    isSearchable
-                    placeholder="Select Industry"
+                <label className="block text-m font-medium text-gray-700">Job Title {<span style={{ color: 'red' }}> *</span>}</label>
+                <input
+                    type="text"
+                    value={jobTitle}
+                    onChange={(e) => setJobTitle(e.target.value)}
+                    className="mt-1 block w-full rounded-md border p-2 focus:border-indigo-500 focus:ring-indigo-500"
+                    style={{ borderColor: '#D3D3D3', backgroundColor: 'white' }}
+                    required
                 />
             </div>
+            {jobTitleError && (<p className="text-red-500 mb-5">{jobTitleError}</p>)}
             <div className="mb-3">
                 <label className="block text-m font-medium text-gray-700">Job Description (Optional if resume is provided)</label>
                 <textarea
@@ -306,7 +291,7 @@ const InterviewInformation: React.FC = () => {
                     style={{ borderColor: '#D3D3D3', backgroundColor: 'white' }}
                 />
             </div>
-            {resumeError && (<p className="text-red-500">{resumeError}</p>)}
+            {resumeError && (<p className="text-red-500 mb-5">{resumeError}</p>)}
             {fileLoading ? (
                 <p>Loading File...</p>
             ) : (
@@ -352,7 +337,7 @@ const InterviewInformation: React.FC = () => {
                     )}
                 </select>
             </div>
-            {questionError && (<p className="text-red-500">{questionError}</p>)}
+            {questionError && (<p className="text-red-500 mb-5">{questionError}</p>)}
             <div className="flex items-center mb-4">
                 <input
                 type="checkbox"
