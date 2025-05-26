@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { collection, addDoc, setDoc, doc, getFirestore, getDocs, where, query, updateDoc } from 'firebase/firestore';
+import { collection, addDoc, setDoc, doc, getFirestore, getDocs, where, query, updateDoc, deleteDoc } from 'firebase/firestore';
 import { getAuth, onAuthStateChanged, User } from 'firebase/auth';
 import { deleteObject, getDownloadURL, getStorage, listAll, ref, uploadBytesResumable } from 'firebase/storage';
 import { extractTextFromPDF } from '@/lib/pdfToText'; // Adjust path
@@ -77,7 +77,6 @@ const InterviewInformation: React.FC = () => {
         if (analytics) {
             logEvent(analytics, 'generate_interview');
         }
-        setLoading(true);
         let generatedQuestions = '';
         let resumeContentValue = '';
         try {
@@ -109,6 +108,7 @@ const InterviewInformation: React.FC = () => {
                 }
                 return;
             } else {
+                setLoading(true);
                 if (resumeUrl) {
                     resumeContentValue = await extractTextFromPDF(resumeUrl);
                 }
@@ -205,6 +205,28 @@ const InterviewInformation: React.FC = () => {
         }
     };
 
+    const handleDeletePdf = async (docId: string, fileName: string) => {
+        try {
+            if (!user) return;
+            setFileLoading(true);
+
+            // 1. Delete from Firestore
+            await deleteDoc(doc(db, 'pdfs', docId));
+
+            // 2. Delete from Storage
+            const fileRef = ref(storage, `pdfs/${user.uid}/${fileName}`);
+            await deleteObject(fileRef);
+
+            // 3. Refresh list
+            fetchPdfs();
+            setResumeUrl(null);
+        } catch (error) {
+            console.error('Error deleting PDF:', error);
+        } finally {
+            setFileLoading(false);
+        }
+    };
+
     React.useEffect(() => {
     if (user) {
         fetchPdfs();
@@ -295,21 +317,28 @@ const InterviewInformation: React.FC = () => {
             {fileLoading ? (
                 <p>Loading File...</p>
             ) : (
-                <div>
-                    <div className="flex justify-between items-center">
-                        {pdfDocuments.length > 0 ? (
-                            <div>
-                            {pdfDocuments.map((doc) => (
-                                <a href={doc.url} download={doc.name} className="text-blue-600 hover:underline" key={doc.name}>
-                                {doc.name}
-                                </a>
-                            ))}
-                            </div>
-                        ) : (
-                            <div>No PDFs uploaded yet.</div>
-                        )}
+                <div className="flex justify-between items-center">
+                    {pdfDocuments.length > 0 ? (
+                        <div>
+                        {pdfDocuments.map((doc) => (
+                            <a href={doc.url} download={doc.name} className="text-blue-600 hover:underline" key={doc.name}>
+                            {doc.name}
+                            </a>
+                        ))}
+                        </div>
+                    ) : (
+                        <div>No PDFs uploaded yet.</div>
+                    )}
+                    {pdfDocuments.length > 0 ? (
+                        <button
+                        onClick={() => handleDeletePdf(pdfDocuments[0].id, pdfDocuments[0].name)}
+                        className="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded"
+                        >
+                        Delete
+                        </button>
+                    ) : (
                         <FileUploadButton handleUpload={handleUpload} />
-                    </div>
+                    )}
                 </div>
             )}
             <div className="pb-3 mt-3">

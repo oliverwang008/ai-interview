@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { collection, addDoc, setDoc, doc, getFirestore, getDocs, where, query, updateDoc } from 'firebase/firestore';
+import { collection, addDoc, setDoc, doc, getFirestore, getDocs, where, query, updateDoc, deleteDoc } from 'firebase/firestore';
 import { getAuth, onAuthStateChanged, User } from 'firebase/auth';
 import { deleteObject, getDownloadURL, getStorage, listAll, ref, uploadBytesResumable } from 'firebase/storage';
 import { useRouter } from 'next/navigation';
@@ -209,18 +209,45 @@ const ResumeInformation: React.FC = () => {
         setFileLoading(true);
 
         try {
-            const querySnapshot = await getDocs(collection(db, 'pdfs'));
-            const documents: PdfDocument[] = [];
-            querySnapshot.forEach((doc) => {
+            // Only fetch documents where userId == current user.uid
+            const q = query(collection(db, 'pdfs'), where('userId', '==', user.uid));
+            const querySnapshot = await getDocs(q);
+
+            const documents: PdfDocument[] = querySnapshot.docs.map((doc) => {
             const data = doc.data();
-            if (data.userId === user.uid) {
-                documents.push({ id: doc.id, name: data.name, url: data.url });
-            }
+            return {
+                id: doc.id,
+                name: data.name,
+                url: data.url,
+            };
             });
+
             setPdfDocuments(documents);
             setResumeError('');
         } catch (error) {
             console.error('Error fetching PDFs:', error);
+        } finally {
+            setFileLoading(false);
+        }
+    };
+
+    const handleDeletePdf = async (docId: string, fileName: string) => {
+        try {
+            if (!user) return;
+            setFileLoading(true);
+
+            // 1. Delete from Firestore
+            await deleteDoc(doc(db, 'pdfs', docId));
+
+            // 2. Delete from Storage
+            const fileRef = ref(storage, `pdfs/${user.uid}/${fileName}`);
+            await deleteObject(fileRef);
+
+            // 3. Refresh list
+            fetchPdfs();
+            setResumeUrl(null);
+        } catch (error) {
+            console.error('Error deleting PDF:', error);
         } finally {
             setFileLoading(false);
         }
@@ -315,23 +342,30 @@ const ResumeInformation: React.FC = () => {
             </div>
             {jobDescError && (<p className="text-red-500">{jobDescError}</p>)}
             {fileLoading ? (
-                <p>Loading File...</p>
+                <p>Loading...</p>
             ) : (
-                <div>
-                    <div className="flex justify-between items-center">
-                        {pdfDocuments.length > 0 ? (
-                            <div>
-                            {pdfDocuments.map((doc) => (
-                                <a href={doc.url} download={doc.name} className="text-blue-600 hover:underline" key={doc.name}>
-                                {doc.name}
-                                </a>
-                            ))}
-                            </div>
-                        ) : (
-                            <div>No PDFs uploaded yet.</div>
-                        )}
+                <div className="flex justify-between items-center">
+                    {pdfDocuments.length > 0 ? (
+                        <div>
+                        {pdfDocuments.map((doc) => (
+                            <a href={doc.url} download={doc.name} className="text-blue-600 hover:underline" key={doc.name}>
+                            {doc.name}
+                            </a>
+                        ))}
+                        </div>
+                    ) : (
+                        <div>No PDFs uploaded yet.</div>
+                    )}
+                    {pdfDocuments.length > 0 ? (
+                        <button
+                        onClick={() => handleDeletePdf(pdfDocuments[0].id, pdfDocuments[0].name)}
+                        className="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded"
+                        >
+                        Delete
+                        </button>
+                    ) : (
                         <FileUploadButton handleUpload={handleUpload} />
-                    </div>
+                    )}
                 </div>
             )}
             {resumeError && (<p className="text-red-500">{resumeError}</p>)}
