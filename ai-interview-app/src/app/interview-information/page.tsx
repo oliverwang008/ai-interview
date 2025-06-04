@@ -188,14 +188,19 @@ const InterviewInformation: React.FC = () => {
         setFileLoading(true);
 
         try {
-            const querySnapshot = await getDocs(collection(db, 'pdfs'));
-            const documents: PdfDocument[] = [];
-            querySnapshot.forEach((doc) => {
+            // Only fetch documents where userId == current user.uid
+            const q = query(collection(db, 'pdfs'), where('userId', '==', user.uid));
+            const querySnapshot = await getDocs(q);
+
+            const documents: PdfDocument[] = querySnapshot.docs.map((doc) => {
             const data = doc.data();
-            if (data.userId === user.uid) {
-                documents.push({ id: doc.id, name: data.name, url: data.url });
-            }
+            return {
+                id: doc.id,
+                name: data.name,
+                url: data.url,
+            };
             });
+
             setPdfDocuments(documents);
             setResumeError('');
         } catch (error) {
