@@ -45,7 +45,7 @@ const LoginContent = () => {
                           }
                       });
                     unsubscribe();
-                    router.push('/interview-ready'); // Redirect to ielts task 1 after successful login
+                    router.push('/'); // Redirect to ielts task 1 after successful login
                   }
                 });
                 })
@@ -78,7 +78,7 @@ const LoginContent = () => {
             });
         }
         setIsGoogleLoading(false);
-        router.push('/interview-ready');
+        router.push('/');
       } catch (error) {
         console.error('Email link sign-in error:', error);
       }
