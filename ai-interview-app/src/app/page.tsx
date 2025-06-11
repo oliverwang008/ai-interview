@@ -10,6 +10,7 @@ import { analytics, logEvent } from '@/firebase';
 const HomePage: React.FC = () => {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
+  const [showTryItFreeDialog, setShowTryItFreeDialog] = useState(false);
 
   useEffect(() => {
     if (analytics) {
@@ -46,6 +47,31 @@ const HomePage: React.FC = () => {
       logEvent(analytics, 'tryit_login');
     }
     router.push('/login');
+  };
+
+  const handleTryItFreeClick = () => {
+    if (user) {
+      // If user is logged in, show the dialog to choose service
+      setShowTryItFreeDialog(true);
+      if (analytics) {
+        logEvent(analytics, 'tryit_free_dialog_shown');
+      }
+    } else {
+      // If user is not logged in, go to login page (existing behavior)
+      goToLogin();
+    }
+  };
+
+  const handleDialogSelection = (type: 'resume' | 'interview') => {
+    setShowTryItFreeDialog(false); // Close the dialog
+    if (analytics) {
+      logEvent(analytics, `tryit_free_selected_${type}`);
+    }
+    if (type === 'resume') {
+      router.push('/resume-information');
+    } else {
+      router.push('/interview-ready');
+    }
   };
 
   return (
@@ -125,10 +151,10 @@ const HomePage: React.FC = () => {
                 {"Whether you're applying for your first job or your next big leap, AIOffer.me enhances your resume and prepares you for interviews — all in one place."}
               </p>
               <button
-                onClick={() => router.push('/pricing')}
+                onClick={handleTryItFreeClick}
                 className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-full text-lg transition duration-300"
               >
-                View Pricing
+                Try It Free
               </button>
             </div>
             <div className="flex justify-center">
@@ -137,6 +163,34 @@ const HomePage: React.FC = () => {
           </div>
         </div>
       </section>
+      
+      {showTryItFreeDialog && (
+        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white p-8 rounded-lg shadow-xl text-center max-w-sm mx-4">
+            <h3 className="text-2xl font-bold text-gray-800 mb-6">What would you like to try?</h3>
+            <div className="flex flex-col gap-4">
+              <button
+                onClick={() => handleDialogSelection('interview')}
+                className="bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-full text-lg transition duration-300"
+              >
+                Try Mock Interview
+              </button>
+              <button
+                onClick={() => handleDialogSelection('resume')}
+                className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-full text-lg transition duration-300"
+              >
+                Try AI Resume
+              </button>
+              <button
+                onClick={() => setShowTryItFreeDialog(false)}
+                className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 rounded-full text-md transition duration-300 mt-4"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
