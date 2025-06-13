@@ -80,9 +80,9 @@ const HomePage: React.FC = () => {
         <h1 className="text-2xl font-bold text-gray-800" hidden>AI Resume + Interview Assistant</h1>
       </header>
 
-      <main className="flex-grow flex items-center justify-center mb-8 ml-18 mr-18">
+      <main className="flex-grow flex items-center justify-center mb-8 ml-12 mr-12">
         <div className="max-w-4xl text-center">
-          <h1 className="text-4xl font-extrabold text-gray-900 mb-6">
+          <h1 className="text-4xl leading-10 font-extrabold text-gray-900 mb-6">
             Power Your Entire Job Application with AI
           </h1>
           <p className="text-lg text-gray-700 mb-8">

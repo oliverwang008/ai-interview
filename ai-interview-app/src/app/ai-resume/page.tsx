@@ -9,8 +9,8 @@ import { analytics, logEvent } from '@/firebase';
 
 const slogans = [
   'Tailor 📄 with AI',
-  'Stand Out Instantly',
-  'Apply Smarter'
+  'Apply Smarter',
+  'Shine Fast'
 ];
 
 const ResumeEnhancementLandingPage: React.FC = () => {

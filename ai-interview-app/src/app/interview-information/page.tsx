@@ -332,7 +332,7 @@ const InterviewInformation: React.FC = () => {
                         ))}
                         </div>
                     ) : (
-                        <div>No PDFs uploaded yet.</div>
+                        <div>No resume uploaded yet.</div>
                     )}
                     {pdfDocuments.length > 0 ? (
                         <button
