@@ -1,22 +1,15 @@
 'use client'
-
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { onAuthStateChanged, User } from '@firebase/auth';
-import { auth } from '@/firebase';
-import Head from 'next/head';
 import { analytics, logEvent } from '@/firebase';
+import { onAuthStateChanged, User } from '@firebase/auth';
+import Head from 'next/head';
+import { auth } from '@/firebase';
 
-const slogans = [
-  'Tailor 📄 with AI',
-  'Apply Smarter',
-  'Shine Fast'
-];
+const AIResumeEnhancementLandingPage: React.FC = () => {
 
-const ResumeEnhancementLandingPage: React.FC = () => {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
-  const [currentLineIndex, setCurrentLineIndex] = useState(-1);
 
   useEffect(() => {
     if (auth) {
@@ -29,24 +22,15 @@ const ResumeEnhancementLandingPage: React.FC = () => {
   }, []);
 
   const enhanceResume = () => {
-    if (analytics) {
-      logEvent(analytics, 'load_ai_resume');
-    }
-    if (user) {
-      router.push('/resume-information');
-    } else {
-      router.push('/login');
-    }
-  };
-
-  useEffect(() => {
-    if (currentLineIndex < slogans.length - 1) {
-      const timeout = setTimeout(() => {
-        setCurrentLineIndex(prev => prev + 1);
-      }, 1000);
-      return () => clearTimeout(timeout);
-    }
-  }, [currentLineIndex]);
+      if (analytics) {
+          logEvent(analytics, 'load_resume_home');
+      }
+      if (user) {
+        router.push('/resume-information')
+      } else {
+        router.push('/login');
+      }
+  }
 
   return (
     <>
@@ -55,68 +39,74 @@ const ResumeEnhancementLandingPage: React.FC = () => {
       <meta name="description" content="Use our AI Resume Builder to instantly tailor your resume to any job description. Stand out. Save time. Apply smarter." />
       <meta name="robots" content="index, follow" />
     </Head>
-    <div className="flex flex-col items-center justify-center min-h-screen px-6 py-12 bg-gradient-to-r from-purple-100 to-blue-100">
-      <h1 className="sr-only">AI Resume Builder</h1>
-      
-      {/* Fixed-position slogan block with extra spacing */}
-      <section className="relative w-full text-center h-[230px] mb-6">
-        {slogans.map((line, index) =>
-          index <= currentLineIndex ? (
-            <h2
-              key={index}
-              className="absolute inset-x-0 px-4 mx-auto text-center whitespace-nowrap text-4xl sm:text-4xl md:text-5xl lg:text-5xl font-extrabold text-gray-800 opacity-0 animate-fade-in-up"
-              style={{
-                top: `${index * 80}px`,
-                animationDelay: '0s',
-                animationFillMode: 'forwards',
-                maxWidth: '90%',
-                overflow: 'hidden',
-              }}
-            >
-              {line}
-            </h2>
-          ) : null
-        )}
-      </section>
+    <div className="flex flex-col items-center p-8 space-y-16">
 
-      {/* CTA Section */}
-      <section className="text-center space-y-6">
-        <p className="text-lg text-gray-700 max-w-xl mx-auto">
-          Save Time with AI-Powered Resume Customization
+      {/* Hero Section */}
+      <section className="text-center max-w-4xl space-y-4">
+        <h1 className="text-4xl font-bold">Save Time with AI-Powered Resume Customization</h1>
+        <p className="text-lg text-gray-600">
+          Tired of spending hours customizing your resume for every opportunity?
+          Instantly tailor your resume for different job applications with the power of AI. Make every application stand out — without the extra work.
         </p>
-        
-        <button
-          onClick={enhanceResume}
-          className="px-8 py-4 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition duration-300"
-        >
-          Start Enhancing Now
+        <button onClick={enhanceResume} className="mt-6 px-6 py-3 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700">
+          Try It Free
         </button>
       </section>
 
       {/* How It Works Section */}
-      <section className="max-w-5xl w-full mt-18">
-        <h2 className="text-3xl font-bold text-center mb-12 text-gray-800">How It Works</h2>
-        <div className="grid md:grid-cols-3 gap-10 text-center">
-          <div className="space-y-3">
+      <section className="w-full max-w-5xl">
+        <div className="flex flex-col md:flex-row items-center">
+            <img
+            src="/resume-flow.png"
+            alt="How AI Enhances Your Resume"
+            className="mb-10 w-full max-w-xl object-contain"
+            />
+            <img
+            src="/resume-compare.png"
+            alt="How AI Enhances Your Resume"
+            className="mb-10 w-full max-w-lg object-contain"
+            />
+        </div>
+        <h2 className="text-3xl font-bold text-center mb-10">How It Works</h2>
+
+        <div className="grid md:grid-cols-3 gap-8">
+          {/* Step 1 */}
+          <div className="flex flex-col items-center text-center space-y-4">
             <div className="text-5xl">📄</div>
-            <h3 className="text-xl font-semibold text-gray-800">Upload Resume</h3>
-            <p className="text-gray-600">Start with your current resume — no need to rewrite.</p>
+            <h3 className="text-xl font-semibold">Upload Your Resume</h3>
+            <p className="text-gray-600">Start by uploading your existing resume — no need to rewrite from scratch.</p>
           </div>
-          <div className="space-y-3">
+
+          {/* Step 2 */}
+          <div className="flex flex-col items-center text-center space-y-4">
             <div className="text-5xl">📝</div>
-            <h3 className="text-xl font-semibold text-gray-800">Add Job Descriptions</h3>
-            <p className="text-gray-600">Paste job ads, and our AI matches your resume to them.</p>
+            <h3 className="text-xl font-semibold">Provide Job Descriptions</h3>
+            <p className="text-gray-600">Submit one or multiple job descriptions you are targeting. Our AI gets to work instantly.</p>
           </div>
-          <div className="space-y-3">
+
+          {/* Step 3 */}
+          <div className="flex flex-col items-center text-center space-y-4">
             <div className="text-5xl">⚡</div>
-            <h3 className="text-xl font-semibold text-gray-800">Get Tailored Resumes</h3>
-            <p className="text-gray-600">Receive polished, customized resumes in seconds.</p>
+            <h3 className="text-xl font-semibold">Receive Tailored Resumes</h3>
+            <p className="text-gray-600">Get perfectly customized resumes for each job — saving you hours of manual editing.</p>
           </div>
         </div>
       </section>
+
+      {/* Final CTA Section */}
+      <section className="text-center max-w-2xl space-y-6">
+        <h2 className="text-3xl font-bold">Simplify Your Job Applications</h2>
+        <p className="text-lg text-gray-600">
+          Stop wasting time rewriting resumes. Let our AI enhance and tailor your resume for every opportunity — faster, smarter, and effortlessly.
+        </p>
+        <button onClick={enhanceResume} className="px-8 py-4 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700">
+          Start Enhancing Now
+        </button>
+      </section>
+
     </div>
     </>
   );
 };
 
-export default ResumeEnhancementLandingPage;
+export default AIResumeEnhancementLandingPage;

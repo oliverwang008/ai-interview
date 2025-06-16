@@ -17,7 +17,7 @@ const Footer: React.FC = () => {
           </div>
           <div className="mb-2 hidden md:block">
             <p className="text-sm text-gray-600">
-              © {new Date().getFullYear()} OliTech | Your AI Interview Coach | All Rights Reserved
+              © {new Date().getFullYear()} OliTech | Your AI Career Assistant | All Rights Reserved
             </p>
           </div>
           <div className="flex flex-col md:flex-row justify-center items-center space-y-2 md:space-y-0 md:space-x-4">
