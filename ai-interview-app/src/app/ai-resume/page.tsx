@@ -6,7 +6,7 @@ import { onAuthStateChanged, User } from '@firebase/auth';
 import Head from 'next/head';
 import { auth } from '@/firebase';
 
-const AIResumeEnhancementLandingPage: React.FC = () => {
+const AiResumeEnhancementLandingPage: React.FC = () => {
 
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
@@ -109,4 +109,4 @@ const AIResumeEnhancementLandingPage: React.FC = () => {
   );
 };
 
-export default AIResumeEnhancementLandingPage;
+export default AiResumeEnhancementLandingPage;

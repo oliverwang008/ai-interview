@@ -94,7 +94,7 @@ const ProfilePage: React.FC = () => {
           />
         </div>
         <div className="mb-4">
-          <label className="block text-gray-700 text-sm font-bold mb-2">Expiry Date:</label>
+          <label className="block text-gray-700 text-sm font-bold mb-2">Premium Expiry Date:</label>
           <input
             type="text"
             value={formatDate(userProfile.expiry)}

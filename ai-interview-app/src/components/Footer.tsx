@@ -11,7 +11,7 @@ const Footer: React.FC = () => {
               © {new Date().getFullYear()} OliTech
             </p>
             <p className="text-sm text-gray-600">
-                Your AI Interview Coach
+                Your AI Career Assistant
             </p>
             <p className="text-sm text-gray-600">All Rights Reserved</p>
           </div>
