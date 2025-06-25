@@ -83,8 +83,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </Link>
             <div className="hidden lg:flex space-x-8"> {/* Increased space here */}
               {user 
-                    ? (<Link href="/interview-ready" className={pathname === "/interview-information" || pathname === "/interview-ready" ? "text-yellow-300" : "text-white"}><b>{hasInterview ? "Mock Interview" : "Start Interview"}</b></Link>)
-                    : (<Link href="/login" className="text-white"><b>Start Interview</b></Link>)}
+                    ? (<Link href="/interview-ready" className={pathname === "/interview-information" || pathname === "/interview-ready" ? "text-yellow-300" : "text-white"}><b>{hasInterview ? "AI Mock Interview" : "AI Mock Interview"}</b></Link>)
+                    : (<Link href="/login" className="text-white"><b>AI Mock Interview</b></Link>)}
               {user 
                     ? (<Link href="/ai-resume" className={pathname === "/resume-information" || pathname === "/resume-builder" || pathname === "/ai-resume" ? "text-yellow-300" : "text-white"}><b>Enhance Resume</b></Link>)
                     : (<Link href="/login" className="text-white"><b>Enhance Resume</b></Link>)}
@@ -136,8 +136,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 </div>
                 <div className="flex flex-col mt-4 space-y-4">
                   {user 
-                    ? (<Link href="/interview-ready" onClick={toggleDrawer} className={pathname === "/interview-information" || pathname === "/interview-ready" ? "text-yellow-300" : "text-white"}><b>{hasInterview ? "Mock Interview" : "Start Interview"}</b></Link>)
-                    : (<Link href="/login" onClick={toggleDrawer} className="text-white"><b>Start Interview</b></Link>)}
+                    ? (<Link href="/interview-ready" onClick={toggleDrawer} className={pathname === "/interview-information" || pathname === "/interview-ready" ? "text-yellow-300" : "text-white"}><b>{hasInterview ? "AI Mock Interview" : "AI Mock Interview"}</b></Link>)
+                    : (<Link href="/login" onClick={toggleDrawer} className="text-white"><b>AI Mock Interview</b></Link>)}
                   {user 
                     ? (<Link href="/ai-resume" onClick={toggleDrawer} className={pathname === "/ai-resume" || pathname === "/resume-information" || pathname === "/resume-builder" ? "text-yellow-300" : "text-white"}><b>Enhance Resume</b></Link>)
                     : (<Link href="/login" onClick={toggleDrawer} className="text-white"><b>Enhance Resume</b></Link>)}
