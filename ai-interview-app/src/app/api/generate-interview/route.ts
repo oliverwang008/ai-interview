@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const OPENAI_API_KEY = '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';
+const OPENAI_API_KEY = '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';
 
 /**
  * Generates interview questions based on a given resume (PDF URL).

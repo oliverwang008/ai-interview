@@ -3,7 +3,7 @@ import OpenAI from 'openai';
 
 // Initialize OpenAI (Move this outside the handler for efficiency)
 const openai = new OpenAI({
-  apiKey: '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'//process.env.OPENAI_API_KEY, // Access server-side env variable
+  apiKey: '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'//process.env.OPENAI_API_KEY, // Access server-side env variable
 });
 
 /**
