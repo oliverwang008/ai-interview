@@ -335,7 +335,7 @@ const ResumeInformation: React.FC = () => {
                     spellCheck="false"
                     value={jobDescription}
                     onChange={(e) => setJobDescription(e.target.value)}
-                    placeholder="Input the job description here"
+                    placeholder="Input or paste the job description here"
                     className="w-full h-64 border p-2 rounded"
                     style={{ borderColor: '#D3D3D3', backgroundColor: 'white' }}
                 />
