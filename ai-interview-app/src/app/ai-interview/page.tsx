@@ -47,7 +47,7 @@ const InterviewHomePage: React.FC = () => {
       <main className="flex-grow flex items-center justify-center p-8">
         <div className="max-w-4xl text-center">
           <h1 className="text-4xl font-extrabold text-gray-900 mb-6">
-            Ace Your Interviews with AI-Powered Mock Practice
+            Ace Your Job Interviews with AI-Powered Practice
           </h1>
           <p className="text-lg text-gray-700 mb-8">
             AIOffer.me provides personalized mock interviews based on your resume and job descriptions, helping you prepare like never before.
