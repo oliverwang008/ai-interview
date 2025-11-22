@@ -81,7 +81,7 @@ const ProfilePage: React.FC = () => {
   }
 
   return (
-    <div className="bg-gradient-to-br from-blue-100 to-purple-100 p-5 flex justify-center items-center min-h-screen text-gray-800">
+    <div className="bg-gradient-to-b from-indigo-50 via-sky-50 to-white p-5 flex justify-center items-center min-h-screen text-gray-800">
       <div className="mt-[-10rem] bg-white p-8 rounded shadow-md w-full max-w-md">
         <h2 className="text-2xl font-semibold mb-4 text-center">User Profile</h2>
         <div className="mb-4">

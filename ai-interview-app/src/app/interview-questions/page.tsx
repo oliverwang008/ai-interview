@@ -223,7 +223,7 @@ export default function QuestionsPage() {
   }
 
   return (
-    <div className="bg-gradient-to-br from-blue-100 to-purple-100 flex flex-col items-center justify-start min-h-screen text-gray-800 p-6">
+    <div className="bg-gradient-to-b from-indigo-50 via-sky-50 to-white flex flex-col items-center justify-start min-h-screen text-slate-900 p-6">
       {index == null ? (
         <div className="mt-6 mb-8 flex flex-col gap-4">
           <p className="font-bold text-xl">{companyName} Interview</p>
