@@ -136,12 +136,16 @@ const LoginContent = () => {
         `}</style>
         </div>
     ) : (
-    <div className="bg-gradient-to-br from-blue-100 to-purple-100 p-5 flex items-center justify-center min-h-screen">
+    <div className="bg-gradient-to-b from-indigo-50 via-sky-50 to-white p-5 flex items-center justify-center min-h-screen">
     <div className="mt-[-10rem]">
         <div className="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
-            <div className="flex justify-center mb-4">
-            {/*<img src="/duck-icon.png" alt="WritingDuck.ai Logo" className="h-6 w-7 mr-2" />*/}
-            <span className="text-lg font-medium leading-6 text-gray-600"><b>Login</b></span>
+            <div className="flex flex-col items-center mb-6">
+              <h1 className="text-2xl font-bold text-gray-800">
+                Sign In or Create an Account
+              </h1>
+              <p className="text-sm text-gray-500 mt-1 text-center">
+                New users will have an account created automatically
+              </p>
             </div>
 
             {emailLinkSent ? (
@@ -157,6 +161,7 @@ const LoginContent = () => {
                 onChange={(e) => setEmail(e.target.value)}
                 className="border p-2 rounded mb-2 w-full text-gray-800"
                 />
+                
                 <button
                 onClick={emailLinkLogin}
                 className="bg-indigo-500 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded w-full mb-4"
