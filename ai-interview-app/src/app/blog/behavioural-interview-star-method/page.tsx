@@ -76,6 +76,8 @@ const BehaviouralStarMethodBlogPage: React.FC = () => {
           content="https://aioffer.me/blog/behavioural-interview-star-method"
         />
         <meta property="og:image" content="https://aioffer.me/AIOffer-me.png" />
+        <meta name="twitter:title" content="How to Answer Behavioural Interview Questions Using the STAR Method (With AI Examples) | AIOffer.me" />
+        <meta name="twitter:description" content="A practical guide to answering behavioural interview questions with the STAR method—including examples and how to practise with AI." />
         <meta property="og:site_name" content="AIOffer.me" />
 
         {/* Structured Data: Organization */}
@@ -103,6 +105,8 @@ const BehaviouralStarMethodBlogPage: React.FC = () => {
               '@type': 'BlogPosting',
               headline:
                 'How to Answer Behavioural Interview Questions Using the STAR Method (With AI Examples)',
+              datePublished: '2025-01-25',
+              dateModified: '2025-03-01',
               description:
                 'A step-by-step guide to answering behavioural interview questions using the STAR framework, plus examples and AI-powered practice tips.',
               image: 'https://aioffer.me/AIOffer-me.png',

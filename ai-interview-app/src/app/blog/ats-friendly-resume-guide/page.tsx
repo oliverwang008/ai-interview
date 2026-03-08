@@ -54,6 +54,8 @@ const ATSResumeBlogPage: React.FC = () => {
           content="A complete guide to formatting and optimizing your resume so it passes modern ATS systems and gets seen by recruiters."
         />
         <meta property="og:image" content="https://aioffer.me/AIOffer-me.png" />
+        <meta name="twitter:title" content="How to Make Your Resume ATS-Friendly | AIOffer.me" />
+        <meta name="twitter:description" content="A complete guide to formatting and optimizing your resume so it passes modern ATS systems and gets seen by recruiters." />
         <meta property="og:url" content="https://aioffer.me/blog/ats-friendly-resume-guide" />
 
         {/* Schema */}
@@ -64,6 +66,8 @@ const ATSResumeBlogPage: React.FC = () => {
               '@context': 'https://schema.org',
               '@type': 'BlogPosting',
               headline: 'How to Make Your Resume ATS-Friendly (2025 Guide)',
+              datePublished: '2025-01-15',
+              dateModified: '2025-03-01',
               description:
                 'Step-by-step guide to creating an ATS-friendly resume that passes applicant tracking system filters.',
               image: 'https://aioffer.me/AIOffer-me.png',

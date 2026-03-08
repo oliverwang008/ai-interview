@@ -73,6 +73,8 @@ const ResumeMistakesBlogPage: React.FC = () => {
           content="https://aioffer.me/blog/resume-mistakes-to-avoid"
         />
         <meta property="og:image" content="https://aioffer.me/AIOffer-me.png" />
+        <meta name="twitter:title" content="10 Resume Mistakes That Cost You Interviews (And How to Fix Them) | AIOffer.me" />
+        <meta name="twitter:description" content="The most common resume mistakes—and how to fix them so you can get more interviews, not more rejections." />
         <meta property="og:site_name" content="AIOffer.me" />
 
         {/* Structured Data: Organization */}
@@ -100,6 +102,8 @@ const ResumeMistakesBlogPage: React.FC = () => {
               '@type': 'BlogPosting',
               headline:
                 '10 Resume Mistakes That Cost You Interviews (And How to Fix Them)',
+              datePublished: '2025-02-25',
+              dateModified: '2025-03-01',
               description:
                 'A practical guide to the most common resume mistakes and how to fix them with clear examples and AI optimisation.',
               image: 'https://aioffer.me/AIOffer-me.png',

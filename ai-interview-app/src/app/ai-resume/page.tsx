@@ -173,6 +173,7 @@ const AiResumeEnhancementLandingPage: React.FC = () => {
 
               <div className="mt-6 flex flex-col items-center gap-3 md:flex-row md:items-center">
                 <button
+                  onClick={enhanceResume}
                   className="whitespace-nowrap px-8 py-3 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700"
                 >
                   Try It Now

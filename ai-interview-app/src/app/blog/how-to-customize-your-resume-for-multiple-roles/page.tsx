@@ -70,6 +70,8 @@ const CustomizeResumeBlogPage: React.FC = () => {
           content="https://aioffer.me/blog/how-to-customize-your-resume-for-multiple-roles"
         />
         <meta property="og:image" content="https://aioffer.me/AIOffer-me.png" />
+        <meta name="twitter:title" content="How to Quickly Customize Your Resume for Multiple Roles | AIOffer.me" />
+        <meta name="twitter:description" content="Learn how to rapidly tailor your resume for multiple job roles using AI-powered workflows and best practices." />
 
         {/* Structured Data: BlogPosting */}
         <script
@@ -81,6 +83,8 @@ const CustomizeResumeBlogPage: React.FC = () => {
               "@type": "BlogPosting",
               headline:
                 "How to Quickly Customize Your Resume for Multiple Roles (With AI Workflow)",
+              datePublished: "2025-02-20",
+              dateModified: "2025-03-01",
               description:
                 "Learn how to use AI to rapidly tailor your resume for multiple job descriptions without rewriting everything from scratch.",
               author: { "@type": "Organization", name: "AIOffer.me" },

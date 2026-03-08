@@ -73,6 +73,8 @@ const ResumeMistakesBlogPage: React.FC = () => {
           content="https://aioffer.me/blog/resume-mistakes-that-reduce-interview-chances"
         />
         <meta property="og:image" content="https://aioffer.me/AIOffer-me.png" />
+        <meta name="twitter:title" content="10 Common Resume Mistakes That Cost You Interviews | AIOffer.me" />
+        <meta name="twitter:description" content="Learn the most common resume mistakes and how to fix them fast using AI." />
 
         {/* Structured Data: BlogPosting */}
         <script
@@ -84,6 +86,8 @@ const ResumeMistakesBlogPage: React.FC = () => {
               "@type": "BlogPosting",
               headline:
                 "10 Common Resume Mistakes That Reduce Your Interview Chances",
+              datePublished: "2025-03-01",
+              dateModified: "2025-03-08",
               description:
                 "Avoid common resume mistakes that stop recruiters and ATS systems from picking you. Learn how to fix formatting, keywords, bullet points, and more.",
               author: { "@type": "Organization", name: "AIOffer.me" },

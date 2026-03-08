@@ -63,6 +63,8 @@ const AIInterviewTrendsBlogPage: React.FC = () => {
           content="Explore how artificial intelligence is transforming the interview process and what job seekers need to know to stand out."
         />
         <meta property="og:image" content="https://aioffer.me/AIOffer-me.png" />
+        <meta name="twitter:title" content="How AI Is Changing Job Interviews (2025 Trends)" />
+        <meta name="twitter:description" content="Explore how artificial intelligence is transforming the interview process and what job seekers need to know to stand out." />
 
         {/* BlogPosting Schema */}
         <script
@@ -72,6 +74,8 @@ const AIInterviewTrendsBlogPage: React.FC = () => {
               '@context': 'https://schema.org',
               '@type': 'BlogPosting',
               headline: 'How AI Is Changing Job Interviews (2025 Trends)',
+              datePublished: '2025-02-05',
+              dateModified: '2025-03-01',
               image: 'https://aioffer.me/AIOffer-me.png',
               description:
                 'AI interviewing is becoming standard. This guide covers trends, examples, and how job seekers can prepare for AI-powered interviews.',

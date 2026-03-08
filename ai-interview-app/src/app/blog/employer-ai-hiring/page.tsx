@@ -69,6 +69,8 @@ const EmployerAIHiringBlogPage: React.FC = () => {
           content="https://aioffer.me/blog/employer-ai-hiring"
         />
         <meta property="og:image" content="https://aioffer.me/AIOffer-me.png" />
+        <meta name="twitter:title" content="What Employers Really Think About AI When Hiring | AIOffer.me" />
+        <meta name="twitter:description" content="Explore employer attitudes toward AI in hiring—including trust, expectations, and the new skills they want candidates to demonstrate." />
         <meta property="og:site_name" content="AIOffer.me" />
 
         {/* Structured Data: Organization */}
@@ -95,6 +97,8 @@ const EmployerAIHiringBlogPage: React.FC = () => {
               '@context': 'https://schema.org',
               '@type': 'BlogPosting',
               headline: 'What Employers Really Think About AI When Hiring',
+              datePublished: '2025-03-05',
+              dateModified: '2025-03-08',
               description:
                 'Insights into how employers view AI in hiring—from screening to evaluation—and what candidates should know.',
               image: 'https://aioffer.me/AIOffer-me.png',

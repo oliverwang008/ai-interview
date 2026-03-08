@@ -73,6 +73,8 @@ const AtsResumeOptimizationBlogPage: React.FC = () => {
           content="https://aioffer.me/blog/ats-resume-optimization"
         />
         <meta property="og:image" content="https://aioffer.me/AIOffer-me.png" />
+        <meta name="twitter:title" content="ATS Resume Optimization: How to Beat the Bots and Get Seen | AIOffer.me" />
+        <meta name="twitter:description" content="Most resumes are screened by ATS before a human ever sees them. Learn how to format, structure, and tailor your CV so it passes automated filters." />
         <meta property="og:site_name" content="AIOffer.me" />
 
         {/* Structured Data: Organization */}
@@ -99,6 +101,8 @@ const AtsResumeOptimizationBlogPage: React.FC = () => {
               '@context': 'https://schema.org',
               '@type': 'BlogPosting',
               headline: 'ATS Resume Optimization: How to Beat the Bots and Get Seen',
+              datePublished: '2025-01-20',
+              dateModified: '2025-03-01',
               description:
                 'A practical guide to optimising your resume for Applicant Tracking Systems so you can get past automated filters and in front of real recruiters.',
               image: 'https://aioffer.me/AIOffer-me.png',

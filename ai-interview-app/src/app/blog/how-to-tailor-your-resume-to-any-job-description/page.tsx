@@ -77,6 +77,8 @@ const TailorResumeBlogPage: React.FC = () => {
           content="https://aioffer.me/blog/how-to-tailor-your-resume-to-any-job-description"
         />
         <meta property="og:image" content="https://aioffer.me/AIOffer-me.png" />
+        <meta name="twitter:title" content="How to Tailor Your Resume to Any Job Description (With AI Examples) | AIOffer.me" />
+        <meta name="twitter:description" content="Step-by-step guide to tailoring your resume to any job description, plus AI-powered examples from AIOffer.me." />
         <meta property="og:site_name" content="AIOffer.me" />
 
         {/* Structured Data: Organization */}
@@ -104,6 +106,8 @@ const TailorResumeBlogPage: React.FC = () => {
               '@type': 'BlogPosting',
               headline:
                 'How to Tailor Your Resume to Any Job Description (With AI Examples)',
+              datePublished: '2025-02-15',
+              dateModified: '2025-03-01',
               description:
                 'A practical guide to tailoring your resume to job descriptions using keywords, impact-focused bullets, and AI-powered tools like AIOffer.me.',
               image: 'https://aioffer.me/AIOffer-me.png',

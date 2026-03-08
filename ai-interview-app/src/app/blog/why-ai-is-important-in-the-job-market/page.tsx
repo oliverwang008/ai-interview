@@ -70,6 +70,8 @@ const AiJobMarketBlogPage: React.FC = () => {
           content="https://aioffer.me/blog/why-ai-is-important-in-the-job-market"
         />
         <meta property="og:image" content="https://aioffer.me/AIOffer-me.png" />
+        <meta name="twitter:title" content="Why AI Is Becoming Essential in the Job Market | AIOffer.me" />
+        <meta name="twitter:description" content="AI is reshaping how companies hire—and how candidates apply. Understand the trends and learn how to use AI to stand out in your job search." />
         <meta property="og:site_name" content="AIOffer.me" />
 
         {/* Structured Data: Organization */}
@@ -96,6 +98,8 @@ const AiJobMarketBlogPage: React.FC = () => {
               '@context': 'https://schema.org',
               '@type': 'BlogPosting',
               headline: 'Why AI Is Becoming Essential in the Job Market',
+              datePublished: '2025-02-10',
+              dateModified: '2025-03-01',
               description:
                 'AI is reshaping how companies hire and how candidates apply. Understand the major trends and learn how to use AI to stand out in your job search.',
               image: 'https://aioffer.me/AIOffer-me.png',

@@ -61,6 +61,8 @@ const MockInterviewGuideBlogPage: React.FC = () => {
         />
         <meta property="og:url" content="https://aioffer.me/blog/mock-interview-guide" />
         <meta property="og:image" content="https://aioffer.me/AIOffer-me.png" />
+        <meta name="twitter:title" content="The Ultimate Mock Interview Guide | AIOffer.me" />
+        <meta name="twitter:description" content="A complete mock interview guide featuring role-specific practice questions and AI-powered interview preparation." />
 
         {/* Structured Data */}
         <script
@@ -71,6 +73,8 @@ const MockInterviewGuideBlogPage: React.FC = () => {
               '@context': 'https://schema.org',
               '@type': 'BlogPosting',
               headline: 'The Ultimate Mock Interview Guide',
+              datePublished: '2025-01-10',
+              dateModified: '2025-03-01',
               description:
                 'A complete guide to mock interviews with role-specific practice questions, examples, and AI-powered preparation.',
               author: { '@type': 'Organization', name: 'AIOffer.me' },

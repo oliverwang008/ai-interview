@@ -3,6 +3,7 @@ import React from 'react';
 import { useState, useEffect } from 'react';
 import { auth } from '@/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
+import Head from 'next/head';
 
 const AboutUsPage = () => {
   const [user, setUser] = useState<User | null>(null);
@@ -18,6 +19,47 @@ const AboutUsPage = () => {
   }, []);
 
   return (
+    <>
+    <Head>
+      <title>About Us | AIOffer.me — AI Resume & Mock Interview Platform</title>
+      <meta
+        name="description"
+        content="Learn about AIOffer.me — our mission to democratize career preparation with AI-powered resume tailoring and realistic mock interview coaching for every job seeker."
+      />
+      <meta name="robots" content="index, follow" />
+      <link rel="canonical" href="https://aioffer.me/about-us" />
+      <meta property="og:type" content="website" />
+      <meta property="og:title" content="About AIOffer.me | AI Career Preparation Platform" />
+      <meta
+        property="og:description"
+        content="AIOffer.me was built to help every job seeker put their best foot forward — with AI-powered resume tailoring and personalized mock interview coaching."
+      />
+      <meta property="og:url" content="https://aioffer.me/about-us" />
+      <meta name="twitter:title" content="About AIOffer.me | AI Career Preparation Platform" />
+      <meta
+        name="twitter:description"
+        content="AIOffer.me was built to help every job seeker put their best foot forward — with AI-powered resume tailoring and personalized mock interview coaching."
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'Organization',
+            name: 'AIOffer.me',
+            url: 'https://aioffer.me',
+            logo: 'https://aioffer.me/AIOffer-me.png',
+            description:
+              'AI-powered career preparation platform offering resume tailoring and mock interview coaching for job seekers.',
+            contactPoint: {
+              '@type': 'ContactPoint',
+              email: 'support@olitech.org',
+              contactType: 'Customer Support',
+            },
+          }),
+        }}
+      />
+    </Head>
     <div className="container mx-auto py-12 px-6 md:px-12 lg:px-24">
       <section className="mb-12">
         <h1 className="text-4xl font-bold text-center text-gray-800 mb-8">
@@ -126,6 +168,7 @@ const AboutUsPage = () => {
         )}
       </section>
     </div>
+    </>
   );
 };
 

@@ -149,6 +149,11 @@ const BlogIndexPage: React.FC = () => {
         <meta property="og:url" content="https://aioffer.me/blog" />
         <meta property="og:image" content="https://aioffer.me/AIOffer-me.png" />
         <meta property="og:site_name" content="AIOffer.me" />
+        <meta name="twitter:title" content="AI Job Search & Interview Blog | AIOffer.me" />
+        <meta
+          name="twitter:description"
+          content="Explore AI-powered job search guides from AIOffer.me. Learn how employers use AI, how to optimise your resume for ATS, and how to prepare for modern interviews."
+        />
 
         {/* Structured Data: Organization */}
         <script
